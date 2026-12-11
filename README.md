@@ -1,32 +1,47 @@
 # Annapoorna Tiffin Centre — Office Lunch Ordering
 
-A **small web application for office lunch boxes in Mysuru**, aligned with Digital Innovators sprint Brief 3. The fictional client prepares around 250 lunch boxes per day across **two kitchens**. Offices previously ordered over WhatsApp; this project gives offices a consistent **10:00 AM IST** cutoff and gives kitchens accurate, automatically calculated veg/non-veg production totals.
+A **small web application for office lunch boxes in Mysuru**, built for Digital Innovators sprint Brief 3 (Code & DevOps). The fictional client prepares around **250 lunch boxes per day across two kitchens**. This application replaces inconsistent WhatsApp-based ordering with a firm **10:00 AM IST cutoff** and automatically calculated kitchen-wise veg/non-veg production totals.
 
-## Problem and proposed solution
+## Project links
 
-| Problem from brief | Solution |
+- **Live application:** https://di-annapoorna-tiffin-centre-five.vercel.app/
+- **GitHub repository:** https://github.com/spandana-builds/DI-annapoorna-tiffin-centre
+- **GitHub Actions:** https://github.com/spandana-builds/DI-annapoorna-tiffin-centre/actions
+- **Pitch PDF:** Add `pitch.pdf` to the repository root, then link it here as [pitch.pdf](./pitch.pdf).
+
+## Problem and solution
+
+| Problem from brief | Application response |
 | --- | --- |
-| Late office orders treated inconsistently | Server evaluates every order against the configured 10:00 AM Asia/Kolkata cutoff. At 10:00 and later, submissions are rejected (HTTP 422). |
-| Manager manually counts WhatsApp messages | One saved order per office per service date; replacing the order before cutoff updates, rather than duplicates, the count. |
-| Manager phones both kitchens with totals | Manager dashboard and kitchen-specific read-only dashboards show confirmed veg/non-veg quantities and office breakdowns. |
-| 250 boxes/day maximum across two kitchens | A **hard 250-box capacity limit** per service date, enforced atomically in MongoDB. The system rejects any order that would exceed 250 (HTTP 409). |
-| A wrong count affects ~15 boxes at ₹80 each | Illustrative cost exposure: 15 × ₹80 = ₹1,200 per error day. This is **not** measured savings. |
+| Late office orders were treated inconsistently | Server checks each order against the 10:00 AM Asia/Kolkata cutoff. At 10:00 and later, submissions are rejected (HTTP 422). |
+| Manager manually counted WhatsApp messages | One saved order per office per service date; updating an order before cutoff replaces the previous quantities rather than duplicating them. |
+| Manager phoned both kitchens with totals | Manager and kitchen-specific read-only dashboards show confirmed veg/non-veg quantities and office breakdowns. |
+| 250 lunch boxes/day across two kitchens | A hard combined 250-box capacity limit per service date, enforced atomically in MongoDB. Orders that exceed the remaining capacity are rejected (HTTP 409). |
+| Incorrect counts affect around 15 boxes at ₹80 each | Illustrative exposure is 15 × ₹80 = ₹1,200 per error day. This is not measured savings. |
 
-The manager dashboard shows the **combined capacity of 250 lunch boxes per service date** across Kitchen 1 and Kitchen 2. There is **no assumed 125-box limit per kitchen**. Orders that fit are accepted before 10:00 AM IST; an order that would exceed the total is rejected in full (HTTP 409, `CAPACITY_EXCEEDED` with available/confirmed/requested quantities). Edits replace the office's previous allocation, and decreasing a confirmed order frees capacity. A MongoDB transaction and per-day write lock serialize the check across simultaneous requests, including old orders recorded before this rule. This requires a MongoDB replica set (MongoDB Atlas is supported); standalone MongoDB servers do not support this multi-document transaction.
+The 250-box limit is shared across both kitchens; there is no assumed 125-box limit per kitchen. Edits replace the office's previous allocation, and reducing an order releases capacity. A MongoDB transaction and per-day write lock serialize capacity checks, including simultaneous requests. This requires a MongoDB replica set (MongoDB Atlas is supported); standalone MongoDB does not support this multi-document transaction.
 
-There is **no retail food menu, breakfast dish management, shopping cart, individual food checkout, payment, sales analytics, or delivery-tracking workflow**. The business orders **veg/non-veg lunch-box quantities**, not specific à-la-carte dishes.
+This is an **office lunch-box ordering** application. It does not provide a retail food menu, breakfast dish management, shopping cart, individual dish checkout, payments, sales analytics or delivery tracking.
 
-## User roles
+## User roles and workflow
 
-- **Office representative**: enters their **office name** during account registration (along with representative name, email, optional phone and password). The requested name is stored on their account and appears in the manager's **Offices → New office registrations** list. Only the manager can approve the registered name and assign Kitchen 1 or Kitchen 2. Representatives cannot place orders until assigned; after approval, they enter veg and non-veg quantities and may update the day's order before 10:00 AM IST. The legacy database value for this role is `customer`, solely to preserve existing accounts.
-- **Manager/Admin**: assigns offices to Kitchen 1 or Kitchen 2; assigns kitchen staff; sees the daily totals and a searchable company-wise table (office name/contact, kitchen, confirmed/pending/unclassified/inactive status, veg and non-veg boxes, total, last submission/update time, and kitchen notes). Filters show any kitchen or offices still awaiting orders. Copies each kitchen's production summary or exports CSV. Dashboard refreshes every 10 seconds and on tab refocus.
+1. An office representative registers with office name, representative name, email, optional phone and password.
+2. The manager reviews the request, approves the office and assigns Kitchen 1 or Kitchen 2.
+3. The representative can then submit veg and non-veg quantities and update the day's order before 10:00 AM IST.
+4. The backend validates the cutoff and shared daily capacity before saving the order.
+5. The manager sees combined totals; kitchen staff see read-only production data for their assigned kitchen.
 
-The company table is derived from the registered office directory plus the **same confirmed MongoDB office-order report** used by kitchen production counts. A company without an accepted order appears as *Not ordered* with no quantities; it is never counted as zero accepted boxes or mistaken for a confirmed order. Retired/inactive offices are distinguished. Legacy boxes without a dietary split are marked *Needs classification*, and kitchen assignments for existing orders are taken from the saved order rather than a later directory reassignment.
-- **Kitchen staff**: logs in to a read-only dashboard restricted to their assigned kitchen. Counts refresh every 15 seconds while visible; staff can manually refresh or copy their own production handoff.
+**Office representative:** The requested office name is stored at registration and appears in the manager's **Offices → New office registrations** list. Representatives cannot order until the manager approves and assigns a kitchen. The legacy database role value is `customer`, retained for existing accounts.
+
+**Manager/Admin:** Assigns offices and kitchen staff; sees daily totals and a searchable office table with contact, kitchen, order status, veg/non-veg quantities, totals and last submission/update time. The manager can filter by kitchen, copy production summaries and export CSV. The dashboard refreshes every 10 seconds and on tab refocus.
+
+**Kitchen staff:** Have read-only access restricted to their assigned kitchen. Counts refresh every 15 seconds while visible; staff can manually refresh or copy their production handoff.
+
+The office directory and kitchen reports use the same confirmed MongoDB office-order report. Offices without an accepted order appear as **Not ordered**, not as a confirmed zero-quantity order. Retired offices and legacy orders needing dietary classification are distinguished.
 
 ## Example from the sprint brief
 
-The automated backend integration test checks these exact orders:
+The automated backend integration test checks these exact sample orders:
 
 | Office | Time IST | Veg | Non-veg | Result |
 | --- | --- | ---: | ---: | --- |
@@ -35,38 +50,38 @@ The automated backend integration test checks these exact orders:
 | Law college office | 10:04 | 0 | 10 | **Rejected** |
 | Hospital admin | 08:40 | 30 | 0 | Accepted |
 
-**Accepted total: 85 veg + 20 non-veg = 105 lunch boxes.** Sample test assignments place Hebbal and the bank in Kitchen 1 (75 boxes) and Hospital and Law College in Kitchen 2 (30 accepted boxes). Assignments are illustrative: the brief does not assign offices to kitchens.
+**Accepted total: 85 veg + 20 non-veg = 105 lunch boxes.**
 
-A read-only example panel in the manager screen demonstrates this scenario without writing fictitious orders.
+The sample test assigns Hebbal and the bank to Kitchen 1 (75 boxes), and Hospital and Law College to Kitchen 2 (30 accepted boxes). These assignments are illustrative; the brief does not assign offices to kitchens. A read-only example panel in the manager screen demonstrates this scenario without writing fictitious orders.
 
 ## Technology
 
-- Frontend: React, Vite.
-- Backend: Node.js 22, Express, Zod, JWT and bcryptjs.
-- Database: MongoDB Atlas / Mongoose. `User`, `Office`, `OfficeOrder`, `Kitchen`, `Counter`, `DailyCapacityLock`.
-- Testing: Vitest/Supertest with isolated in-memory MongoDB, Node frontend tests, GitHub Actions.
-
-Existing Atlas records for legacy retail menus, carts and purchases are deliberately **not deleted** by the refactor. Those features' **source files and HTTP endpoints are removed** from the running app; old collections may still remain in the database until separately backed up and cleaned up.
+- **Frontend:** React, Vite.
+- **Backend:** Node.js 22, Express, Zod, JWT and bcryptjs.
+- **Database:** MongoDB Atlas / Mongoose.
+- **Collections/models:** User, Office, OfficeOrder, Kitchen, Counter and DailyCapacityLock.
+- **Testing:** Vitest/Supertest with isolated in-memory MongoDB, Node frontend tests and GitHub Actions.
+- **Hosting:** Vercel frontend; Render backend configuration is provided in `render.yaml`.
 
 ## Setup
 
-Requires Node 22 and a MongoDB database.
+Requires Node.js 22 and a MongoDB replica-set database (MongoDB Atlas is supported).
 
 ```sh
 npm install --prefix server
 npm install --prefix client
 ```
 
-Copy `server/.env.example` to `server/.env` and supply your **private** `MONGODB_URI` (including the intended database), a random `JWT_SECRET`, and `CLIENT_ORIGIN=http://localhost:5173`. `BUSINESS_TIMEZONE=Asia/Kolkata` and `ORDER_CUTOFF_TIME=10:00` are the default business rules.
+Copy `server/.env.example` to `server/.env` and supply a private `MONGODB_URI` (including the intended database), a random `JWT_SECRET`, and `CLIENT_ORIGIN=http://localhost:5173`. Business defaults are `BUSINESS_TIMEZONE=Asia/Kolkata` and `ORDER_CUTOFF_TIME=10:00`.
 
-To provision an administrator in a fresh database, set `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (private, minimum eight characters) and then run:
+To provision an administrator in a fresh database, set private `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (minimum eight characters), then run:
 
 ```sh
 npm run db:setup
 npm run dev
 ```
 
-The `db:setup` command creates **only the manager account** if missing; it does not seed restaurant menus or retail orders. Never commit `server/.env`. In production leave `SEED_ON_START=false` unless deliberately provisioning an admin with private credentials.
+The `db:setup` command creates only the manager account if missing; it does not seed restaurant menus or retail orders. Never commit `server/.env`. In production, leave `SEED_ON_START=false` unless deliberately provisioning an administrator with private credentials.
 
 ## Test and verify
 
@@ -77,9 +92,32 @@ npm run build
 npm run verify --prefix server
 ```
 
-Key tests verify registration/login, office assignments, veg/non-veg box validation, 9:59:59 acceptance, exactly 10:00 rejection, after-cutoff rejection, the **250-box combined maximum (including simultaneous requests)**, updating orders and releasing capacity, one order per office per date, kitchen-specific totals, kitchen staff authorization, the full sample scenario, and the absence of obsolete retail endpoints.
+Key tests cover registration/login, office assignments, veg/non-veg validation, 09:59:59 acceptance, exactly 10:00 rejection, after-cutoff rejection, the combined 250-box maximum (including simultaneous requests), order updates and capacity release, one order per office per date, kitchen-specific totals, kitchen staff authorization, the complete sample scenario and removal of obsolete retail endpoints.
 
-GitHub Actions workflow: `.github/workflows/backend.yml`. It runs tests, lint and build on pushes to `main` and `dev/backend-stabilization`. **GitHub Actions does not itself deploy the app.** The `render.yaml` configuration can trigger Render auto-deploy after checks pass when a connected service is set up; production deployment needs separate verification.
+## GitHub Actions and deployment automation
+
+Workflow: `.github/workflows/backend.yml`.
+
+On pushes and pull requests targeting `main`, the workflow runs:
+- Backend dependency installation, lint and tests.
+- Frontend dependency installation, lint, tests and production build.
+
+An optional deployment job is **disabled by default**. On a successful push to `main`, it can trigger Render and Vercel deploy hooks when `ENABLE_ACTIONS_DEPLOY=true` and both `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL` secrets are configured. GitHub Actions does not deploy unless this opt-in configuration is enabled. A successful deploy-hook response means deployment was requested; verify the live app separately.
+
+To enable the optional job:
+1. Create a Render deploy hook for the backend service connected to `main`.
+2. Create a Vercel production deploy hook for the `main` branch.
+3. Add `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL` as GitHub Actions secrets.
+4. Set the Actions repository variable `ENABLE_ACTIONS_DEPLOY=true`.
+5. Verify the resulting deployments in Render and Vercel. Avoid duplicate deployments if provider-side auto-deploy is also enabled.
+
+## Deployment configuration
+
+- **Vercel frontend:** set the project root to `client`, build command to `npm run build`, output directory to `dist`, and `VITE_API_URL` to the Render API URL ending in `/api`.
+- **Render backend:** `render.yaml` configures Node 22, the `server` root, `npm start`, health check `/api/health`, and the business timezone/cutoff. Set private `MONGODB_URI`, `JWT_SECRET` and `CLIENT_ORIGIN`.
+- Ensure both hosting services use this repository and the intended branch. Confirm the live version after deployment.
+
+**Live application:** [Open Annapoorna Tiffin Centre](https://di-annapoorna-tiffin-centre-five.vercel.app/)
 
 ## API endpoints
 
@@ -91,11 +129,11 @@ GitHub Actions workflow: `.github/workflows/backend.yml`. It runs tests, lint an
 - `GET /api/admin/kitchen-staff`, `POST /api/admin/kitchen-staff` (manager)
 - `GET /api/kitchen/production?date=YYYY-MM-DD` (assigned kitchen staff)
 
-Legacy retail `/api/menu`, `/api/cart`, `/api/orders` and retail `/api/admin/menu` routes are no longer mounted and return 404.
+Legacy retail `/api/menu`, `/api/cart`, `/api/orders` and retail `/api/admin/menu` routes are not mounted and return 404.
 
-## Fresh MongoDB demo data and safe reset
+## Demo data and safe reset
 
-The **new demo dataset** matches the current office-only application: one manager, two kitchen-staff accounts, seven registered Mysuru office representatives and **six confirmed office lunch orders totalling 250 boxes** (193 veg + 57 non-veg). The seventh office (Law College) has no confirmed order because its example timestamp is 10:04 AM IST and would be rejected.
+The current office-only demo dataset is designed for a dedicated non-production demo database: one manager, two kitchen staff accounts, seven registered Mysuru office representatives and six confirmed lunch orders totalling 250 boxes (193 veg + 57 non-veg). The seventh office (Law College) has no confirmed order because its example time is 10:04 AM IST and would be rejected.
 
 | Assigned kitchen | Confirmed boxes | Veg | Non-veg |
 | --- | ---: | ---: | ---: |
@@ -103,64 +141,33 @@ The **new demo dataset** matches the current office-only application: one manage
 | Kitchen 2 | 115 | 90 | 25 |
 | **Total** | **250** | **193** | **57** |
 
-This is a larger fictional demonstration dataset than the brief's **105 accepted boxes** sample, which remains covered separately by automated cutoff/kitchen-count tests. The demo contains Hebbal software office, Saraswathipuram bank, Hospital admin, Law college office (no accepted order), Vijayanagar technology office, Mysuru industrial office and University administration.
+This larger fictional demo dataset is separate from the brief's 105-box sample, which is covered by automated tests.
 
-**To remove obsolete menu/cart/sales data and old demo accounts and insert new records, run the explicit reset in a dedicated non-production demo database only.** This is a **destructive reset of that entire selected demo database**, including users, so back up anything valuable first. It does not run automatically on startup and does not touch a live production database.
+**Destructive reset warning:** `npm run db:reset-demo --prefix server` deletes and recreates the selected demo database after exporting existing non-system collections to local JSON backups. Use it only against a clearly separate development/staging database, never production. It requires explicit reset flags in `server/.env`; read the script and current setup notes before running. Backups may contain private data and must never be committed. The non-destructive alternative is `npm run seed:office-demo --prefix server` with `ALLOW_DEMO_SEED=true`.
 
-1. Point your local `server/.env` `MONGODB_URI` to a database named distinctly, e.g. `annapoorna_demo` (not your production `annapoorna` database). If using Atlas, create or select a separate development/staging database.
-2. In the ignored `server/.env` set:
+Editing GitHub code does not reset or modify the hosted MongoDB Atlas database. Database maintenance must be run separately and securely against the intended database.
 
-   ```dotenv
-   NODE_ENV=development
-   ALLOW_DEMO_RESET=true
-   RESET_DATABASE_NAME=annapoorna_demo
-   DEMO_SERVICE_DATE=2026-12-11
-   DEMO_PASSWORD=your-private-demo-password
-   ```
+## Security
 
-   The database name in `RESET_DATABASE_NAME` **must exactly match** the connected name and include `demo`, `dev`, `test` or `staging`. Production mode always blocks the reset; do not enable these flags on Render.
-3. Run `npm run db:reset-demo --prefix server` from the project root. The script exports **every existing non-system collection** as a locally stored JSON snapshot under `server/backups/office-demo-reset-*/` **before deleting anything**, then recreates current collection indexes and seeds the new accounts, kitchens and accepted orders. Backups are gitignored and can contain private data—never commit or share them. The JSON backup is for recovery/reference and may need date/ObjectId conversion for restoration.
-4. Start the app normally and sign in to the demo manager account `manager@annapoorna.demo`. Select the seeded service date in the manager dashboard. The reset creates new accounts using the `DEMO_PASSWORD` you configured. Use separate, private credentials for any production accounts.
+- JWT-based authentication and role-based access control.
+- Password hashing with bcryptjs.
+- Server-side validation and protected manager endpoints.
+- Kitchen-specific data authorization.
+- Environment-based secrets; do not commit credentials or deploy-hook URLs.
 
-The non-destructive alternative is `npm run seed:office-demo --prefix server` with `ALLOW_DEMO_SEED=true`, which inserts only missing demo accounts and orders, without deleting the old data.
+## Scope and limitations
 
-**Important:** Editing GitHub code alone cannot access or reset your actual Atlas database. You must run the command from a machine securely configured for your intended *development* Atlas database. If an existing hosted database contains valuable data, do not use this reset command against it.
+The cutoff is enforced server-side for office orders in **Asia/Kolkata**. Kitchen reporting counts confirmed lunch-box orders, not individual dishes. Kitchen staff cannot edit orders. Dashboard refreshes fetch current database data; they are not push notifications, SMS or WhatsApp integrations. The system cannot guarantee reduced food waste until real operating results are measured.
 
-## Recover an existing admin account on Render
+## Sprint deliverables
 
-If the manager login returns **401 Invalid credentials** after you configured `SEED_ON_START=true`, the user may already exist with a different password. Normal admin seeding intentionally does **not** overwrite existing passwords.
+- Live web application: https://di-annapoorna-tiffin-centre-five.vercel.app/
+- Frontend and backend source code.
+- Automated tests.
+- GitHub Actions workflow.
+- Project documentation.
+- Add the 3-slide pitch file as `pitch.pdf` in the repository root to complete the PDF deliverable.
 
-For a one-time recovery, update these **private Render Environment** values (never commit them): `SEED_ON_START=true`, `SEED_ADMIN_EMAIL=admin@annapoorna.local`, `SEED_ADMIN_PASSWORD=<new unique private password of at least 12 characters>`, `SEED_ADMIN_RESET_PASSWORD=true`, and `SEED_ADMIN_RESET_CONFIRM_EMAIL=admin@annapoorna.local`. Keep the correct production `MONGODB_URI`. Redeploy, and check the logs for `Admin bootstrap: existing admin password recovered` (or `admin created` if absent). Then sign in with the **new** password. As soon as verified, set `SEED_ON_START=false`, `SEED_ADMIN_RESET_PASSWORD=false`, and **remove** `SEED_ADMIN_PASSWORD` and `SEED_ADMIN_RESET_CONFIRM_EMAIL` from Render. Redeploy once more. This operation preserves user ID, offices and orders; it refuses to convert a non-admin account. Never use a password shared in chat.
+## Acknowledgement
 
-If the Render logs say `admin already exists; password unchanged`, the reset flags were not applied. If the log shows recovery but login remains 401, check Vercel's `VITE_API_URL` points to the same Render service and MongoDB database.
-
-## Deployment from GitHub Actions (opt-in)
-
-The workflow `.github/workflows/backend.yml` first runs backend and frontend lint, tests and frontend build. On a successful push to `main`, an optional `deploy` job triggers the Render backend and Vercel frontend deployment hooks. The deployment job is deliberately **disabled by default**, until both providers have been connected and configured.
-
-To enable it securely:
-
-1. In **Render service > Settings > Deploy Hook**, copy a deploy hook for the backend service connected to `main`.
-2. In **Vercel project > Settings > Git > Deploy Hooks**, create a production deploy hook for the `main` branch.
-3. In **GitHub repository > Settings > Secrets and variables > Actions > Secrets**, create `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL`, with the private URL values. Never paste URLs into committed files or logs.
-4. In the corresponding **Variables** tab, set `ENABLE_ACTIONS_DEPLOY=true`.
-5. Push to `main` or use workflow dispatch to run tests; the deployment job starts **only on push to main**, when the variable is enabled and both tests pass. Verify deployment health in the providers' dashboards.
-
-If Render and Vercel already auto-deploy directly from GitHub, **disable their built-in push auto-deploys when enabling this Actions job**, to avoid duplicate deployments. Render's `render.yaml` currently uses `autoDeployTrigger: checksPass`; change that setting to `off` in your actual provider configuration when switching exclusively to Actions-driven deployments. A successful HTTP response from the deploy hook means the deploy was **requested**, not necessarily completed; verify the live application afterwards.
-
-## Deployment
-
-- **Render:** `render.yaml` configures Node 22, `server` root, `npm start`, `/api/health`, and the business timezone/cutoff. Set private `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`.
-- **Vercel:** use `client` root, `npm run build`, `dist` output, and `VITE_API_URL=https://YOUR-RENDER-SERVICE.onrender.com/api`.
-- Check that **both hosting services use the same updated repository and branch**. Previous Vercel/Render connections referenced a different repository (`spandana-builds/DI-annapoorna-tiffin-centre` on `main`). GitHub edits in `spandana-builds/annapoorna-tiffin-centre` on `dev/backend-stabilization` do not automatically change those hosted services.
-- Before sprint submission, verify the live deployment, add `pitch.pdf`, review the repository's public visibility and secrets, and satisfy the deployment automation requirement.
-
-## Sprint scope and limitations
-
-The cutoff is enforced server-side on office orders in **Asia/Kolkata**. Kitchen reporting counts confirmed office orders, not individual dishes. Kitchens do not edit orders. Refreshing a dashboard fetches recent database data; it is not a push notification, SMS or WhatsApp integration. The application cannot guarantee that food waste is reduced until real operating results are measured.
-
-## Visual design
-
-The frontend uses real food photographs sourced from Wikimedia Commons rather than cartoon-style illustrations. The homepage hero shows a traditional Karnataka banana-leaf lunch, the office-order banner shows that same real meal, and the veg/non-veg quantity cards show distinct corresponding meal photographs. Photos are loaded from Wikimedia (an external image service, so network availability matters), and they illustrate cuisine rather than a guaranteed product menu. The manager and kitchen dashboards prioritize readable production data.
-
-Photo sources and credits: [Lunch from Karnataka on a plantain leaf](https://commons.wikimedia.org/wiki/File:Lunch_from_Karnataka_on_a_plantain_leaf.jpg) by Pamri (public domain); [Karnataka Vegetarian Meal](https://commons.wikimedia.org/wiki/File:Karnataka_Vegetarian_Meal.jpg) by Kalesh (CC BY-SA 4.0); [South Indian Chicken curry](https://commons.wikimedia.org/wiki/File:South_Indian_Chicken_curry.jpg) by Bluemantis07 (CC BY 4.0). Images may be cropped by CSS to fit; credits and license links also appear in the website footer.
+Developed for the **Digital Innovators Summer AI Internship 2027**, Brief 3: **Annapoorna Tiffin Centre — Lunch Orders and Kitchen Counts** (Code and DevOps).
