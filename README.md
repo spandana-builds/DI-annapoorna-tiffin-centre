@@ -107,3 +107,8 @@ Example identities: `manager@annapoorna.demo`, `hebbal.office@annapoorna.demo`, 
 ## Sprint scope and limitations
 
 The cutoff is enforced server-side on office orders in **Asia/Kolkata**. Kitchen reporting counts confirmed office orders, not individual dishes. Kitchens do not edit orders. Refreshing a dashboard fetches recent database data; it is not a push notification, SMS or WhatsApp integration. The application cannot guarantee that food waste is reduced until real operating results are measured.
+
+## Visual design and photography
+The frontend uses a responsive botanical-green and warm-cream lunch-service visual style. The public landing page displays a relevant Karnataka lunch photograph; the office order form uses distinct vegetarian and non-vegetarian quantity cards. Manager and kitchen production dashboards avoid decorative food photos so counts remain easy to read.
+
+**Photo credit:** *Lunch from Karnataka on a plantain leaf* by **Pamri**, available on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lunch_from_Karnataka_on_a_plantain_leaf.jpg). The copyright holder dedicated the file to the public domain. The photograph is loaded from Wikimedia rather than stored in the repository; it is illustrative, not a promise of specific lunch-box contents. If external images are blocked, the browser may show the descriptive alternative text and themed background.
