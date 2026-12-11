@@ -48,7 +48,7 @@ export default function App(){
       <div className="hero-trust"><span><strong>10 AM</strong> fixed cutoff</span><span><strong>2</strong> production kitchens</span><span><strong>250</strong> typical boxes / day</span></div>
      </div>
      <div className="office-hero-visual">
-      <img className="office-hero-image" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Lunch_from_Karnataka_on_a_plantain_leaf.jpg/960px-Lunch_from_Karnataka_on_a_plantain_leaf.jpg" alt="Photograph of a traditional Karnataka lunch served on a banana leaf" fetchPriority="high" referrerPolicy="no-referrer"/>
+      <img className="office-hero-image" src="https://img.magnific.com/premium-psd/tray-food-including-rice-rice-vegetables_1002361-75747.jpg?semt=ais_hybrid&w=740&q=80" alt="Photograph of a traditional Karnataka lunch served on a banana leaf" fetchPriority="high" referrerPolicy="no-referrer"/>
       <div className="hero-image-note"><span className="hero-image-note-icon" aria-hidden="true">✦</span><span><strong>Lunch, sorted.</strong><small>Office meals · Veg & non-veg counts</small></span></div>
      </div>
     </div>

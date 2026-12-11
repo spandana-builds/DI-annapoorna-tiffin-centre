@@ -5,11 +5,11 @@ export default function Admin({token}){
   <div className="admin-workspace">
    <header className="admin-workspace-top manager-page-header">
     <div>
-     <span className="dash-eyebrow">ANNAPOORNA / MANAGER PORTAL</span>
+     <span className="dash-eyebrow">OPERATIONS / MANAGER</span>
      <h1>Lunch operations</h1>
-     <p>Today's confirmed orders, two kitchens, and office management in one workspace.</p>
+     <p>Track orders, prepare kitchen handoffs and manage your office network.</p>
     </div>
-    <span className="manager-header-tag">Mysuru · Office lunch service</span>
+    <span className="manager-header-tag">Mysuru · Two kitchens · 10 AM cutoff</span>
    </header>
    <OfficeAdmin token={token}/>
   </div>
