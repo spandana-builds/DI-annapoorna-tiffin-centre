@@ -274,3 +274,16 @@ body{background:linear-gradient(170deg,#fcfaf5 5%,#f7f7f0 66%,#fcfaf6)}
 @media(prefers-reduced-motion:reduce){.office-home .office-home-steps article{transition:none}}
 
 .footer-meta{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.footer-meta span{font-size:12px;color:#d0dfd0}.footer-meta small{font-size:10px;color:#a6c1ac}.footer-meta a{color:#d7e7d0;text-underline-offset:2px}@media(max-width:600px){.footer-meta{align-items:flex-start}}
+
+/* Locally illustrated lunches: purposeful visuals, never decorative photos in order tables. */
+.meal-quantity-card{background:linear-gradient(150deg,#fffdf6,#f2f7ef);overflow:hidden}
+.meal-quantity-card:nth-child(2){background:linear-gradient(145deg,#fffbf6,#fdf3ea)}
+.meal-quantity-head{align-items:center;gap:14px}
+.meal-illustration{display:block;width:132px;max-width:43%;aspect-ratio:10/7;height:auto;object-fit:cover;flex-shrink:0;border-radius:14px;box-shadow:0 8px 17px #24462c16}
+.meal-quantity-card label{font-weight:700}
+.office-order-hero{position:relative}
+.order-hero-mark{border:1px solid #bad7af;background:radial-gradient(circle at 35% 25%,#f8fcf4,#b5d49f)}
+.office-hero-image{background:#dce8cf}
+.office-hero-visual:focus-within{outline:3px solid var(--gold)}
+.office-home-actions button:focus-visible,.manager-order-controls input:focus-visible{outline:3px solid var(--gold)}
+@media(max-width:650px){.meal-quantity-head{gap:9px}.meal-illustration{width:88px;max-width:42%;border-radius:9px}.meal-quantity-head strong{font-size:12px}.meal-quantity-head small{font-size:10px}}

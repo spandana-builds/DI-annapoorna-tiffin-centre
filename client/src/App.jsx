@@ -45,10 +45,10 @@ export default function App(){
       <h1 id="office-home-title">Good food.<br/><em>Perfect counts.</em></h1>
       <p className="office-home-lead">A simpler way to order office lunch boxes. Submit veg and non-veg quantities before <strong>10:00 AM IST</strong> and let both kitchens prepare exactly what's needed.</p>
       <div className="office-home-actions"><button type="button" onClick={()=>{setShowRegister(false);navigate('account')}}>Sign in to order <span aria-hidden="true">↗</span></button><button type="button" className="plain" onClick={()=>{setShowRegister(true);navigate('account')}}>Register your office</button></div>
-      <div className="hero-trust"><span><strong>10 AM</strong> fixed cutoff</span><span><strong>2</strong> kitchen dashboards</span><span><strong>100%</strong> digital counts</span></div>
+      <div className="hero-trust"><span><strong>10 AM</strong> fixed cutoff</span><span><strong>2</strong> kitchen dashboards</span><span><strong>Veg + non-veg</strong> counts</span></div>
      </div>
      <div className="office-hero-visual">
-      <img className="office-hero-image" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Lunch_from_Karnataka_on_a_plantain_leaf.jpg/960px-Lunch_from_Karnataka_on_a_plantain_leaf.jpg" alt="Traditional Karnataka lunch with rice and vegetarian side dishes served on a banana leaf" fetchPriority="high"/>
+      <img className="office-hero-image" src="/illustrations/lunch-hero.svg" alt="Illustration of a packed Karnataka office lunch meal with rice, curry and vegetables" fetchPriority="high"/>
       <div className="hero-image-note"><span className="hero-image-note-icon" aria-hidden="true">✦</span><span><strong>Lunch, sorted.</strong><small>Office meals · Veg & non-veg counts</small></span></div>
      </div>
     </div>
@@ -76,6 +76,6 @@ export default function App(){
    {token&&!isAdmin&&!isKitchen&&<OfficePortal token={token}/>}
    {token&&isKitchen&&<KitchenPortal token={token}/>}
   </main>
-  <footer className="site-footer"><div className="simple-footer-inner"><div className="simple-footer-brand"><strong>✺ Annapoorna</strong><p>Office lunch-box counts, confirmed before 10:00 AM IST.</p></div><div className="footer-meta"><span>Mysuru · Kitchen 1 & Kitchen 2</span><small>Lunch photograph: <a href="https://commons.wikimedia.org/wiki/File:Lunch_from_Karnataka_on_a_plantain_leaf.jpg" target="_blank" rel="noopener noreferrer">Pamri / Wikimedia Commons</a> (public domain)</small></div></div></footer>
+  <footer className="site-footer"><div className="simple-footer-inner"><div className="simple-footer-brand"><strong>✺ Annapoorna</strong><p>Office lunch-box counts, confirmed before 10:00 AM IST.</p></div><div className="footer-meta"><span>Mysuru · Kitchen 1 &amp; Kitchen 2</span><small>Office lunch ordering, not a retail menu</small></div></div></footer>
  </>;
 }
