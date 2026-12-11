@@ -1,8 +1,10 @@
-import {createApp} from './app.js';import {evaluateOrderWindow} from './lib/cutoff.js';import {User,MenuItem,Cart,Order} from './db/models.js';
-if(typeof createApp!=='function')throw Error('App is not available');
-for(const m of [User,MenuItem,Cart,Order])if(!m.modelName)throw Error('Missing MongoDB model');
+import {createApp} from './app.js';
+import {evaluateOrderWindow} from './lib/cutoff.js';
+import {User,Counter} from './db/models.js';
+import {Office,OfficeOrder,Kitchen} from './db/officeModels.js';
+if(typeof createApp!=='function')throw Error('Office ordering app not available');
+for(const m of [User,Counter,Office,OfficeOrder,Kitchen])if(!m.modelName)throw Error('Missing office/kitchen MongoDB model');
 const c={timeZone:'Asia/Kolkata',cutoff:'10:00'};
-if(!evaluateOrderWindow(new Date('2026-12-10T04:29:00.000Z'),c).open)throw Error('Cutoff before 10:00 failed');
-if(evaluateOrderWindow(new Date('2026-12-10T04:30:00.000Z'),c).open)throw Error('Exact cutoff failed');
-if(evaluateOrderWindow(new Date('2026-12-10T04:31:00.000Z'),c).open)throw Error('After cutoff failed');
-console.log('Backend verification passed');
+if(!evaluateOrderWindow(new Date('2026-12-10T04:29:59Z'),c).open)throw Error('09:59 cutoff failed');
+if(evaluateOrderWindow(new Date('2026-12-10T04:30:00Z'),c).open)throw Error('10:00 cutoff failed');
+console.log('Office and kitchen verification passed');

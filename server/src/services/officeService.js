@@ -88,7 +88,12 @@ export async function kitchenReport(date){
    kitchen.offices+=1;
    kitchen.orders.push({...viewOrder(o),officeName:officeMap.get(o.officeId)?.name||'Office '+o.officeId});
  }
- return {serviceDate:date,totalBoxes:summary.reduce((sum,k)=>sum+k.boxes,0),
+ const confirmed=orders.filter(o=>o.status!=='cancelled'&&kitchenMap.has(o.kitchenId));
+ const latest=confirmed.reduce((value,o)=>{
+  const change=new Date(o.updatedAt||o.placedAt).getTime();
+  return Number.isFinite(change)?Math.max(value,change):value;
+ },0);
+ return {serviceDate:date,lastOrderUpdate:latest?new Date(latest).toISOString():null,totalBoxes:summary.reduce((sum,k)=>sum+k.boxes,0),
    totalVeg:summary.reduce((sum,k)=>sum+k.vegCount,0),
    totalNonVeg:summary.reduce((sum,k)=>sum+k.nonVegCount,0),
    totalUnclassified:summary.reduce((sum,k)=>sum+k.unclassifiedBoxes,0),

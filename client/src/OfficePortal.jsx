@@ -1,8 +1,26 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useCallback} from 'react';
 import {api} from './api.js';
 export default function OfficePortal({token}){
  const [data,setData]=useState(null),[veg,setVeg]=useState(''),[nonVeg,setNonVeg]=useState(''),[notes,setNotes]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- useEffect(()=>{let current=true;api('/offices/my',{token}).then(result=>{if(!current)return;setData(result);setVeg(result.currentOrder?.vegCount==null?'':String(result.currentOrder.vegCount));setNonVeg(result.currentOrder?.nonVegCount==null?'':String(result.currentOrder.nonVegCount));setNotes(result.currentOrder?.notes||'');}).catch(e=>{if(current)setError(e.message)});return()=>{current=false}},[token]);
+ const refresh=useCallback(async()=>{
+  const result=await api('/offices/my',{token});
+  setData(result);
+  return result;
+ },[token]);
+ useEffect(()=>{
+  let active=true;
+  refresh().then(result=>{
+   if(!active)return;
+   setVeg(result.currentOrder?.vegCount==null?'':String(result.currentOrder.vegCount));
+   setNonVeg(result.currentOrder?.nonVegCount==null?'':String(result.currentOrder.nonVegCount));
+   setNotes(result.currentOrder?.notes||'');
+  }).catch(e=>{if(active)setError(e.message)});
+  const poll=()=>{if(document.visibilityState==='visible')refresh().catch(e=>{if(active)setError(e.message)})};
+  const timer=setInterval(poll,10000);
+  document.addEventListener('visibilitychange',poll);
+  window.addEventListener('focus',poll);
+  return ()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',poll);window.removeEventListener('focus',poll)};
+ },[refresh]);
  async function submit(event){event.preventDefault();setBusy(true);setError('');setNotice('');try{
   const result=await api('/offices/order',{token,method:'POST',body:{vegCount:Number(veg),nonVegCount:Number(nonVeg),notes}});
   const updated=await api('/offices/my',{token});setData(updated);
@@ -20,7 +38,7 @@ export default function OfficePortal({token}){
    <form onSubmit={submit}><div className="office-diet-grid"><label>Veg lunch boxes<input type="number" min="0" max="500" step="1" required value={veg} onChange={e=>setVeg(e.target.value)} placeholder="40"/></label><label>Non-veg lunch boxes<input type="number" min="0" max="500" step="1" required value={nonVeg} onChange={e=>setNonVeg(e.target.value)} placeholder="20"/></label></div><div className="office-order-total" aria-live="polite"><span>Total lunch boxes</span><strong>{veg!==''&&nonVeg!==''&&Number.isInteger(Number(veg))&&Number.isInteger(Number(nonVeg))?Number(veg)+Number(nonVeg):'—'}</strong></div>
    <label>Kitchen notes (optional)<textarea maxLength={300} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Special packing instructions…"/></label>
    <button disabled={busy||!data.window.open||veg===''||nonVeg===''||!Number.isInteger(Number(veg))||!Number.isInteger(Number(nonVeg))||Number(veg)<0||Number(nonVeg)<0||Number(veg)+Number(nonVeg)<1||Number(veg)+Number(nonVeg)>500}>{busy?'Saving…':data.currentOrder?'Update today’s count':'Confirm office order'}</button></form>
-   {!data.window.open&&<p className="office-muted">Counts are locked after 10:00 AM IST. Contact the manager for exceptions.</p>}
+   {!data.window.open&&<p className="office-muted">The 10:00 AM IST cutoff is strict: today's order cannot be submitted or changed after the deadline.</p>}
   </>}
  </section>;
 }

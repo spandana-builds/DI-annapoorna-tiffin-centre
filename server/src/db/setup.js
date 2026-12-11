@@ -1,1 +1,0 @@
-import {connectDb,disconnectDb} from './connection.js';import {getConfig} from '../config.js';import {seed} from './seed.js';const config=getConfig();try{await connectDb(config);await seed(config);console.log('MongoDB initialized and seeded');}finally{await disconnectDb();}

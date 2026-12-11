@@ -1,5 +1,0 @@
-import dotenv from 'dotenv';import path from 'node:path';import {fileURLToPath} from 'node:url';
-dotenv.config({path:path.join(path.dirname(fileURLToPath(import.meta.url)),'../.env')});
-export function getConfig(){const nodeEnv=process.env.NODE_ENV||'development',jwtSecret=process.env.JWT_SECRET;
-if(!jwtSecret)throw Error('JWT_SECRET is required');if(nodeEnv==='production'&&jwtSecret.length<24)throw Error('JWT_SECRET must be at least 24 characters in production');
-return {nodeEnv,port:Number(process.env.PORT||4000),mongodbUri:process.env.MONGODB_URI,jwtSecret,jwtExpiresIn:process.env.JWT_EXPIRES_IN||'7d',clientOrigin:process.env.CLIENT_ORIGIN||'http://localhost:5173',businessTimezone:process.env.BUSINESS_TIMEZONE||'Asia/Kolkata',orderCutoffTime:process.env.ORDER_CUTOFF_TIME||'10:00',bcryptRounds:Number(process.env.BCRYPT_ROUNDS||(nodeEnv==='test'?4:10))};}

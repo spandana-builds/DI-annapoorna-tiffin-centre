@@ -1,7 +1,7 @@
 {
   "name": "annapoorna-tiffin-centre",
   "private": true,
-  "description": "Online food ordering for Annapoorna Tiffin Centre",
+  "description": "Office lunch-box ordering, 10 AM cutoff and kitchen production counts",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "test": "npm test --prefix server && npm test --prefix client",
@@ -10,7 +10,5 @@
     "verify": "npm test && npm run lint && npm run build && npm run verify --prefix server",
     "db:setup": "npm run db:setup --prefix server"
   },
-  "engines": {
-    "node": ">=22 <23"
-  }
+  "engines": {"node": ">=22 <23"}
 }

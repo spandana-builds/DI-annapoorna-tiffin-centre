@@ -94,3 +94,19 @@ describe('health', () => {
     expect(response.body.ok).toBe(true);
   });
 });
+
+describe('office-only API scope',()=>{
+ it('does not expose old retail menu, cart, checkout or sales endpoints',async()=>{
+  const paths=['/api/menu','/api/cart','/api/orders','/api/admin/menu','/api/admin/stats'];
+  const admin=await request(app).post('/api/auth/login').send({email:'admin@annapoorna.local',password:'Admin@12345'});
+  expect(admin.status).toBe(200);
+  for(const path of paths){
+   // The /api/admin router is authenticated; test retired routes as a manager.
+   const response=await request(app).get(path).set(bearer(admin.body.token));
+   expect(response.status,path).toBe(404);
+   expect(response.body.error.code).toBe('NOT_FOUND');
+  }
+  const retailCheckout=await request(app).post('/api/orders/checkout').send({});
+  expect(retailCheckout.status).toBe(404);
+ });
+});

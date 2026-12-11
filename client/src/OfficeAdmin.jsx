@@ -7,18 +7,26 @@ import {kitchenHandoffText} from './kitchenHandoff.js';
 const blank={name:'',customerEmail:'',kitchenId:'kitchen-1',active:true};
 export default function OfficeAdmin({token}){
  const [staff,setStaff]=useState([]),[staffEmail,setStaffEmail]=useState(''),[staffKitchen,setStaffKitchen]=useState('kitchen-1'),[offices,setOffices]=useState([]),[kitchens,setKitchens]=useState([]),[report,setReport]=useState(null),[date,setDate]=useState(''),[autoRefresh,setAutoRefresh]=useState(true),[lastSynced,setLastSynced]=useState(null),[form,setForm]=useState(blank),[edit,setEdit]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
- const load=useCallback(async()=>{
-  const [o,k,r,team]=await Promise.all([api('/admin/offices',{token}),api('/admin/kitchens',{token}),api('/admin/kitchen-counts'+(date?'?date='+encodeURIComponent(date):''),{token}),api('/admin/kitchen-staff',{token})]);
-  setOffices(o.offices);setKitchens(k.kitchens);setReport(r.report);setStaff(team.staff);setLastSynced(new Date());
+ const loadReport=useCallback(async()=>{
+  const r=await api('/admin/kitchen-counts'+(date?'?date='+encodeURIComponent(date):''),{token});
+  setReport(r.report);setLastSynced(new Date());
  },[token,date]);
+ const load=useCallback(async()=>{
+  const [o,k,team]=await Promise.all([api('/admin/offices',{token}),api('/admin/kitchens',{token}),api('/admin/kitchen-staff',{token})]);
+  setOffices(o.offices);setKitchens(k.kitchens);setStaff(team.staff);
+  await loadReport();
+ },[token,loadReport]);
  useEffect(()=>{load().catch(e=>setError(e.message))},[load]);
  useEffect(()=>{
   if(!autoRefresh)return undefined;
-  const timer=setInterval(()=>{
-   if(document.visibilityState==='visible')load().catch(e=>setError('Kitchen counts refresh failed: '+e.message));
-  },30000);
-  return ()=>clearInterval(timer);
- },[load,autoRefresh]);
+  let active=true;
+  const refresh=()=>{if(active&&document.visibilityState==='visible')loadReport().catch(e=>{if(active)setError('Kitchen counts refresh failed: '+e.message)})};
+  const onVisible=()=>refresh();
+  const timer=setInterval(refresh,10000);
+  document.addEventListener('visibilitychange',onVisible);
+  window.addEventListener('focus',onVisible);
+  return ()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);window.removeEventListener('focus',onVisible)};
+ },[loadReport,autoRefresh]);
  async function save(e){e.preventDefault();setBusy(true);setError('');setNotice('');try{
   await api('/admin/offices'+(edit?'/'+edit:''),{token,method:edit?'PUT':'POST',body:form});
   setEdit(null);setForm(blank);await load();setNotice('Office assignment saved.');
@@ -48,9 +56,9 @@ export default function OfficeAdmin({token}){
   document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
  }
  return <div className="office-admin">
-  <div className="office-heading"><div><h2>Office orders & kitchens</h2><p>Manage office assignments and get accurate daily lunch-box counts.</p></div><div className="office-live-controls"><label className="office-refresh-toggle"><input type="checkbox" checked={autoRefresh} onChange={e=>setAutoRefresh(e.target.checked)}/> Auto-refresh every 30s</label><button className="plain" disabled={busy} onClick={()=>load().catch(e=>setError(e.message))}>Refresh now</button></div></div>
+  <div className="office-heading"><div><h2>Office orders & kitchens</h2><p>Manage office assignments and get accurate daily lunch-box counts.</p></div><div className="office-live-controls"><label className="office-refresh-toggle"><input type="checkbox" checked={autoRefresh} onChange={e=>setAutoRefresh(e.target.checked)}/> Auto-refresh every 10s</label><button className="plain" disabled={busy} onClick={()=>load().catch(e=>setError(e.message))}>Refresh now</button></div></div>
   {error&&<p role="alert" className="error">{error}</p>}{notice&&<p role="status" className="notice">{notice}</p>}
-  <section className="office-counts"><div className="office-counts-top"><div><h3>Kitchen production summary</h3><p className="office-muted">Confirmed daily orders, grouped by assigned kitchen. {lastSynced?`Last updated ${lastSynced.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})} IST`:'Waiting for first refresh'}</p></div><div className="office-report-controls"><label>Service date<input aria-label="Service date" type="date" value={date||report?.serviceDate||''} onChange={e=>setDate(e.target.value)}/></label><button type="button" className="office-export" disabled={!report} onClick={downloadProductionSheet}>Download kitchen sheet (CSV)</button></div></div>
+  <section className="office-counts"><div className="office-counts-top"><div><h3>Kitchen production summary</h3><p className="office-muted">Confirmed daily orders, grouped by assigned kitchen. {lastSynced?`Last refreshed ${lastSynced.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})} IST`:'Waiting for first refresh'}{report?.lastOrderUpdate?' · Last order update '+new Date(report.lastOrderUpdate).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' IST':''}</p></div><div className="office-report-controls"><label>Service date<input aria-label="Service date" type="date" value={date||report?.serviceDate||''} onChange={e=>setDate(e.target.value)}/></label><button type="button" className="office-export" disabled={!report} onClick={downloadProductionSheet}>Download kitchen sheet (CSV)</button></div></div>
    {report?<><div className="office-kpi"><div><small>TOTAL BOXES</small><strong>{report.totalBoxes}</strong></div><div><small>VEG BOXES</small><strong>{report.totalVeg}</strong></div><div><small>NON-VEG BOXES</small><strong>{report.totalNonVeg}</strong></div><div><small>OFFICES ORDERED</small><strong>{report.totalOffices}</strong></div></div><div className="office-planning">
     <div className="office-planning-header"><span className="dash-eyebrow">OPERATIONAL PLANNING · BRIEF ASSUMPTIONS</span><h4>Daily production reference</h4></div>
     <div className="office-planning-grid">

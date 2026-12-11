@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "verify": "node src/verify.js",
     "db:setup": "node src/db/setup.js",
-    "menu:photos": "node src/db/update-menu-photos.js"
+    "seed:office-demo": "node src/db/seed-office-demo.js"
   },
   "engines": {
     "node": ">=22 <23"

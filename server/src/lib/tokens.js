@@ -1,2 +1,0 @@
-import jwt from 'jsonwebtoken';export function signToken(u,c){return jwt.sign({role:u.role,email:u.email},c.jwtSecret,{subject:String(u.id),expiresIn:c.jwtExpiresIn});}
-export function verifyToken(t,c){const p=jwt.verify(t,c.jwtSecret),id=Number(p.sub);if(!Number.isSafeInteger(id)||id<=0)throw Error('Invalid token');return {id,role:p.role,email:p.email};}
