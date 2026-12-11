@@ -1,0 +1,26 @@
+import { HttpError } from '../lib/errors.js';
+import { verifyToken } from '../lib/tokens.js';
+
+export function requireAuth(req, _res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) {
+    next(new HttpError(401, 'Authentication required', null, 'UNAUTHENTICATED'));
+    return;
+  }
+
+  try {
+    req.user = verifyToken(token, req.context.config);
+    next();
+  } catch {
+    next(new HttpError(401, 'Invalid or expired token', null, 'UNAUTHENTICATED'));
+  }
+}
+
+export function requireAdmin(req, _res, next) {
+  if (req.user?.role !== 'admin') {
+    next(new HttpError(403, 'Admin access required', null, 'FORBIDDEN'));
+    return;
+  }
+  next();
+}

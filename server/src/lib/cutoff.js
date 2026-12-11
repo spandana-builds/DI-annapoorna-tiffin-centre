@@ -1,0 +1,115 @@
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+export function parseCutoff(cutoff) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(cutoff).trim());
+  if (!match) {
+    throw new Error('ORDER_CUTOFF_TIME must look like 10:00');
+  }
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour > 23 || minute > 59) {
+    throw new Error('ORDER_CUTOFF_TIME is out of range');
+  }
+  return hour * 60 + minute;
+}
+
+export function getZonedParts(date, timeZone) {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+
+  const parts = {};
+  for (const part of formatter.formatToParts(date)) {
+    if (part.type !== 'literal') parts[part.type] = part.value;
+  }
+
+  let hour = Number(parts.hour);
+  let year = Number(parts.year);
+  let month = Number(parts.month);
+  let day = Number(parts.day);
+
+  // Some ICU builds report midnight as 24:00 on the previous calendar day.
+  if (hour === 24) {
+    hour = 0;
+    const rolled = addDays({ year, month, day }, 1);
+    year = rolled.year;
+    month = rolled.month;
+    day = rolled.day;
+  }
+
+  return {
+    year,
+    month,
+    day,
+    hour,
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+  };
+}
+
+export function formatIsoDate(parts) {
+  const month = String(parts.month).padStart(2, '0');
+  const day = String(parts.day).padStart(2, '0');
+  return `${parts.year}-${month}-${day}`;
+}
+
+export function formatPrettyDate(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
+export function addDays(parts, days) {
+  const utc = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+  utc.setUTCDate(utc.getUTCDate() + days);
+  return {
+    year: utc.getUTCFullYear(),
+    month: utc.getUTCMonth() + 1,
+    day: utc.getUTCDate(),
+  };
+}
+
+/**
+ * Decide whether a new order may be placed.
+ * The decision uses the business timezone, never the customer's browser clock.
+ * A clock reading equal to the cutoff is closed. 09:59 is open when the cutoff is 10:00.
+ */
+export function evaluateOrderWindow(now = new Date(), options = {}) {
+  const timeZone = options.timeZone || process.env.BUSINESS_TIMEZONE || 'Asia/Kolkata';
+  const cutoff = options.cutoff || process.env.ORDER_CUTOFF_TIME || '10:00';
+  const cutoffMinutes = parseCutoff(cutoff);
+  const parts = getZonedParts(now, timeZone);
+  const minutes = parts.hour * 60 + parts.minute;
+  const open = minutes < cutoffMinutes;
+  const businessDate = formatIsoDate(parts);
+  const nextAvailableDate = open ? businessDate : formatIsoDate(addDays(parts, 1));
+  const localTime = `${String(parts.hour).padStart(2, '0')}:${String(parts.minute).padStart(2, '0')}`;
+  const prettyNext = formatPrettyDate(nextAvailableDate);
+  const prettyToday = formatPrettyDate(businessDate);
+
+  const message = open
+    ? `Ordering is open for ${prettyToday} until ${cutoff} (${timeZone}).`
+    : `Today's ordering has closed. The next available ordering date is ${prettyNext}.`;
+
+  return {
+    open,
+    timeZone,
+    cutoff,
+    businessDate,
+    orderingForDate: open ? businessDate : null,
+    nextAvailableDate,
+    nextAvailableDateLabel: prettyNext,
+    localTime,
+    message,
+    serverTime: now.toISOString(),
+  };
+}

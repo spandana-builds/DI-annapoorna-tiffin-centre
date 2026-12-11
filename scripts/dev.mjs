@@ -1,0 +1,67 @@
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+
+// Start the database-backed API before Vite: otherwise first-page API
+// requests race MongoDB connection and appear as ECONNREFUSED in Vite.
+const children = [];
+let stopping = false;
+function start(directory) {
+  const child = spawn('npm', ['run', 'dev'], {
+    cwd: directory,
+    stdio: 'inherit',
+    shell: true,
+  });
+  children.push(child);
+  return child;
+}
+
+function stop() {
+  if (stopping) return;
+  stopping = true;
+  for (const child of children) {
+    if (!child.killed) child.kill();
+  }
+}
+process.on('SIGINT', () => { stop(); process.exit(0); });
+process.on('SIGTERM', () => { stop(); process.exit(0); });
+
+const server = start('server');
+let serverExited = false;
+server.on('exit', (code) => {
+  serverExited = true;
+  if (!stopping) {
+    console.error('Backend process exited (code ' + code + ').');
+    stop();
+    process.exitCode = code || 1;
+  }
+});
+
+async function serverReady() {
+  try {
+    const response = await fetch('http://127.0.0.1:4000/api/health', {
+      signal: AbortSignal.timeout(1200),
+    });
+    const data = await response.json();
+    return response.ok && data.ok === true && data.service === 'annapoorna-api';
+  } catch {
+    return false;
+  }
+}
+
+async function main() {
+  const deadline = Date.now() + 60000;
+  while (!stopping && !serverExited && Date.now() < deadline) {
+    if (await serverReady()) {
+      if (stopping || serverExited) return;
+      start('client');
+      return;
+    }
+    await delay(450);
+  }
+  if (!stopping && !serverExited) {
+    console.error('Backend did not become ready. Check MongoDB Atlas and server/.env, then restart.');
+    stop();
+    process.exitCode = 1;
+  }
+}
+await main();

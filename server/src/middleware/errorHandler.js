@@ -1,0 +1,6 @@
+import {ZodError} from 'zod';import {HttpError} from '../lib/errors.js';
+export function errorHandler(e,_req,res,_next){if(e instanceof HttpError)return res.status(e.status).json({error:{message:e.message,details:e.details,code:e.code}});
+if(e instanceof ZodError)return res.status(400).json({error:{message:'Invalid input',code:'INVALID_INPUT',details:e.issues.map(i=>({path:i.path.join('.'),message:i.message}))}});
+if(e?.type==='entity.parse.failed'||e instanceof SyntaxError)return res.status(400).json({error:{message:'Invalid JSON body',details:null,code:'INVALID_JSON'}});
+if(e?.code===11000)return res.status(409).json({error:{message:'That record already exists',details:null,code:'CONFLICT'}});
+console.error(e);return res.status(500).json({error:{message:'Something went wrong',details:null,code:'INTERNAL'}});}

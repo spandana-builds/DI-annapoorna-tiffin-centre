@@ -1,0 +1,1 @@
+process.env.NODE_ENV='test';process.env.JWT_SECRET='test-jwt-secret';process.env.JWT_EXPIRES_IN='1h';process.env.BCRYPT_ROUNDS='4';process.env.BUSINESS_TIMEZONE='Asia/Kolkata';process.env.ORDER_CUTOFF_TIME='10:00';process.env.CLIENT_ORIGIN='http://localhost:5173';

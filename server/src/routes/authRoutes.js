@@ -1,0 +1,23 @@
+import { Router } from 'express';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { requireAuth } from '../middleware/auth.js';
+import { validateBody } from '../middleware/validate.js';
+import { loginSchema, registerSchema } from '../validation/schemas.js';
+import { getUserById, loginUser, registerUser } from '../services/userService.js';
+
+export const authRouter = Router();
+
+authRouter.post('/register', validateBody(registerSchema), asyncHandler(async (req, res) => {
+  const result = await registerUser(req.context.pool, req.context.config, req.body);
+  res.status(201).json(result);
+}));
+
+authRouter.post('/login', validateBody(loginSchema), asyncHandler(async (req, res) => {
+  const result = await loginUser(req.context.pool, req.context.config, req.body);
+  res.json(result);
+}));
+
+authRouter.get('/me', requireAuth, asyncHandler(async (req, res) => {
+  const user = await getUserById(req.context.pool, req.user.id);
+  res.json({ user });
+}));
