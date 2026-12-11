@@ -403,3 +403,48 @@ body{background:linear-gradient(170deg,#fcfaf5 5%,#f7f7f0 66%,#fcfaf6)}
 .manager-clean .office-staff-section{margin:0}
 @media(max-width:850px){.manager-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.manager-kitchen-grid{grid-template-columns:1fr}.manager-toolbar-actions{width:100%}}
 @media(max-width:550px){.admin-v2{padding:15px 12px 50px}.admin-workspace-top.manager-page-header{padding:21px}.manager-tabs{gap:4px}.manager-tab{min-width:calc(50% - 4px);padding:10px}.manager-kpi{padding:14px}.manager-kpi strong{font-size:30px}.manager-kitchen-panel,.manager-management{padding:16px}.manager-toolbar-actions label{width:100%}.manager-toolbar-actions button{flex:1}.manager-reference-track{flex-basis:100%}}
+
+/* Manager v3: purposeful whitespace and progressive disclosure. */
+.admin-v2{max-width:1190px;padding:30px 24px 76px}
+.admin-workspace-top.manager-page-header{padding:22px 27px;margin-bottom:15px;background:#fff;border:1px solid #e1e8df;box-shadow:none;border-radius:15px}
+.manager-page-header h1{font-size:clamp(27px,2.8vw,35px);margin:5px 0}
+.manager-page-header p{font-size:12px}
+.manager-header-tag{background:#f2f6ee;color:#456f54;border:0;font-weight:600}
+.manager-tabs{background:transparent;border-bottom:1px solid #e0e7dc;border-radius:0;padding:0;gap:7px;margin:0 0 25px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.manager-tab{flex:0 0 auto;min-width:0;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:13px 20px;color:#66776a;font-size:13px;font-weight:700;white-space:nowrap}
+.manager-tab.is-selected,.manager-tab.is-selected:hover:not(:disabled){background:#eff6ed;color:#1b5436;border-color:#377951;box-shadow:none;border-radius:9px 9px 0 0}
+.manager-tab:hover:not(:disabled){background:#f2f6f0;color:#29583c;border-radius:9px 9px 0 0}
+.manager-toolbar{padding:0;margin:4px 0 16px}
+.manager-toolbar h2{font-size:24px;color:#1b432f}
+.manager-toolbar-actions .plain,.manager-toolbar-actions .office-export{white-space:nowrap}
+.manager-live-strip{padding:11px 15px;margin:0 0 15px;border:1px solid #e3eadf;background:#f8fbf7;border-radius:9px}
+.manager-kpis{gap:12px;margin-bottom:17px}
+.manager-kpi{border-radius:13px;padding:17px 19px;box-shadow:none}
+.manager-kpi strong{font-size:35px;margin:4px 0}
+.manager-kpi-primary{background:#204b37}
+.manager-kitchen-panel,.manager-glance{background:#fff;padding:21px;border:1px solid #e0e8dc;border-radius:14px;box-shadow:none}
+.manager-glance{margin:0 0 15px}
+.manager-glance .manager-section-head h3{font-size:21px;margin:3px 0}
+.manager-glance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}
+.manager-glance-kitchen{background:#f7faf5;border:1px solid #e2e9de;border-radius:12px;padding:17px;display:grid;grid-template-columns:1fr auto;gap:9px 16px;align-items:center;min-width:0}
+.manager-glance-kitchen:nth-child(2){background:#fcfaf6}
+.manager-glance-kitchen>div:first-child strong,.manager-glance-kitchen>div:first-child span{display:block}
+.manager-glance-kitchen>div:first-child strong{font-size:14px;color:#224d35}
+.manager-glance-kitchen>div:first-child span{font-size:11px;color:#6c816f;margin-top:2px}
+.manager-glance-total{font-size:30px;line-height:1.2;color:#24583c;font-variant-numeric:tabular-nums;white-space:nowrap}
+.manager-glance-total small{font-size:12px;font-weight:500;color:#718474}
+.manager-glance-split{grid-column:1/-1;display:flex;align-items:center;gap:15px;flex-wrap:wrap;border-top:1px solid #e0e9de;padding-top:10px;color:#58705e;font-size:12px}
+.manager-glance-split b{color:#24583c;margin-left:3px}
+.manager-followup{background:#fdf7eb;border:1px solid #eee2c8;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:15px}
+.manager-followup strong{font-size:13px;color:#755226}
+.manager-followup p{font-size:11px;color:#846c4c;margin:3px 0 0}
+.manager-reference{margin:0 0 15px;background:#f7f9f5;padding:13px 18px}
+.manager-kitchens-page .manager-kitchen-panel{margin-top:0}
+.manager-kitchens-page .manager-kitchen-grid{margin-top:15px}
+.manager-clean .manager-orders{border:1px solid #e0e8dc;border-radius:14px;padding:23px}
+.manager-management{border-radius:14px;box-shadow:none}
+.manager-clean .manager-order-highlights>div{background:#f8faf6;border:1px solid #e4ebe2;border-radius:10px}
+.manager-clean .manager-order-table-scroll{border:1px solid #e3ebe0;border-radius:11px}
+.manager-clean .manager-order-table thead th{background:#f4f7f2}
+@media(max-width:800px){.manager-glance-grid{grid-template-columns:1fr}.manager-header-tag{display:none}}
+@media(max-width:550px){.admin-v2{padding:14px 12px 50px}.admin-workspace-top.manager-page-header{padding:19px}.manager-tabs{gap:3px;margin-bottom:17px}.manager-tab{min-width:0;padding:11px 13px;font-size:12px}.manager-kpi{padding:13px}.manager-kpis{gap:8px}.manager-kpi strong{font-size:28px}.manager-glance,.manager-kitchen-panel,.manager-management{padding:16px}.manager-glance-kitchen{padding:13px}.manager-clean .manager-orders{padding:14px}.manager-reference{padding:12px}.manager-toolbar-actions label{width:100%}}
