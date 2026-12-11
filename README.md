@@ -161,4 +161,6 @@ The cutoff is enforced server-side on office orders in **Asia/Kolkata**. Kitchen
 
 ## Visual design
 
-The frontend uses local, lightweight lunch illustrations for the landing page and veg/non-veg box quantity cards, with no third-party image-loading dependency. The manager and kitchen dashboards prioritize readable order data rather than food photos.
+The frontend uses real food photographs sourced from Wikimedia Commons rather than cartoon-style illustrations. The homepage hero shows a traditional Karnataka banana-leaf lunch, the office-order banner shows that same real meal, and the veg/non-veg quantity cards show distinct corresponding meal photographs. Photos are loaded from Wikimedia (an external image service, so network availability matters), and they illustrate cuisine rather than a guaranteed product menu. The manager and kitchen dashboards prioritize readable production data.
+
+Photo sources and credits: [Lunch from Karnataka on a plantain leaf](https://commons.wikimedia.org/wiki/File:Lunch_from_Karnataka_on_a_plantain_leaf.jpg) by Pamri (public domain); [Karnataka Vegetarian Meal](https://commons.wikimedia.org/wiki/File:Karnataka_Vegetarian_Meal.jpg) by Kalesh (CC BY-SA 4.0); [South Indian Chicken curry](https://commons.wikimedia.org/wiki/File:South_Indian_Chicken_curry.jpg) by Bluemantis07 (CC BY 4.0). Images may be cropped by CSS to fit; credits and license links also appear in the website footer.

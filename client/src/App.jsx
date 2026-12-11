@@ -48,7 +48,7 @@ export default function App(){
       <div className="hero-trust"><span><strong>10 AM</strong> fixed cutoff</span><span><strong>2</strong> production kitchens</span><span><strong>250</strong> typical boxes / day</span></div>
      </div>
      <div className="office-hero-visual">
-      <img className="office-hero-image" src="/illustrations/lunch-hero.svg" alt="Illustration of a packed Karnataka office lunch meal with rice, curry and vegetables" fetchPriority="high"/>
+      <img className="office-hero-image" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Lunch_from_Karnataka_on_a_plantain_leaf.jpg/960px-Lunch_from_Karnataka_on_a_plantain_leaf.jpg" alt="Photograph of a traditional Karnataka lunch served on a banana leaf" fetchPriority="high" referrerPolicy="no-referrer"/>
       <div className="hero-image-note"><span className="hero-image-note-icon" aria-hidden="true">✦</span><span><strong>Lunch, sorted.</strong><small>Office meals · Veg & non-veg counts</small></span></div>
      </div>
     </div>
@@ -76,6 +76,6 @@ export default function App(){
    {token&&!isAdmin&&!isKitchen&&<OfficePortal token={token}/>}
    {token&&isKitchen&&<KitchenPortal token={token}/>}
   </main>
-  <footer className="site-footer"><div className="simple-footer-inner"><div className="simple-footer-brand"><strong>✺ Annapoorna</strong><p>Office lunch-box counts, confirmed before 10:00 AM IST.</p></div><div className="footer-meta"><span>Mysuru · Kitchen 1 &amp; Kitchen 2</span><small>Office lunch ordering, not a retail menu</small></div></div></footer>
+  <footer className="site-footer"><div className="simple-footer-inner"><div className="simple-footer-brand"><strong>✺ Annapoorna</strong><p>Office lunch-box counts, confirmed before 10:00 AM IST.</p></div><div className="footer-meta"><span>Mysuru · Kitchen 1 &amp; Kitchen 2</span><small>Office lunch ordering, not a retail menu</small><small>Photos: <a href="https://commons.wikimedia.org/wiki/File:Lunch_from_Karnataka_on_a_plantain_leaf.jpg" target="_blank" rel="noopener noreferrer">Pamri (public domain)</a> · <a href="https://commons.wikimedia.org/wiki/File:Karnataka_Vegetarian_Meal.jpg" target="_blank" rel="noopener noreferrer">Kalesh (CC BY-SA 4.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:South_Indian_Chicken_curry.jpg" target="_blank" rel="noopener noreferrer">Bluemantis07 (CC BY 4.0)</a></small><small>Photos are illustrative, not a guaranteed menu. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">BY-SA 4.0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">BY 4.0</a>. Cropped to fit.</small></div></div></footer>
  </>;
 }

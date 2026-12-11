@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 test('frontend entry point references React source',async()=>{const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.match(html,/src="\/src\/main\.jsx"/);});
 
-test('office lunch illustrations are locally available and match the streamlined brief',async()=>{
- for(const filename of ['lunch-hero.svg','veg-lunch.svg','nonveg-lunch.svg']){
-  const svg=await readFile(new URL('../public/illustrations/'+filename,import.meta.url),'utf8');
-  assert.match(svg,/<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.match(svg,/<\/svg>/);
- }
+test('real lunch photos replace all cartoon imagery and include reuse credits',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
  const office=await readFile(new URL('../src/OfficePortal.jsx',import.meta.url),'utf8');
- assert.match(app,/\/illustrations\/lunch-hero\.svg/);
- assert.match(office,/\/illustrations\/veg-lunch\.svg/);
- assert.match(office,/\/illustrations\/nonveg-lunch\.svg/);
- assert.doesNotMatch(app,/upload\.wikimedia\.org/);
+ const css=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
+ assert.match(app,/Lunch_from_Karnataka_on_a_plantain_leaf\.jpg/);
+ assert.match(office,/Karnataka_Vegetarian_Meal\.jpg/);
+ assert.match(office,/South_Indian_Chicken_curry\.jpg/);
+ assert.match(office,/className="order-hero-mark"><img/);
+ assert.match(app,/Kalesh \(CC BY-SA 4\.0\)/);
+ assert.match(app,/Bluemantis07 \(CC BY 4\.0\)/);
+ assert.match(css,/\.order-hero-mark img\{/);
+ assert.doesNotMatch(app+office,/\/illustrations\/|Lunch-box illustration|lunch-hero\.svg|veg-lunch\.svg|nonveg-lunch\.svg/);
 });
