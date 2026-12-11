@@ -1,7 +1,7 @@
-name: Full-stack verification
+name: Test, build and deploy
 on:
   push:
-    branches: [main, dev/backend-stabilization]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -31,3 +31,35 @@ jobs:
       - run: npm run lint --prefix client
       - run: npm test --prefix client
       - run: npm run build --prefix client
+  deploy:
+    name: Trigger Render and Vercel deployments
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_ACTIONS_DEPLOY == 'true' }}
+    environment: production
+    concurrency:
+      group: annapoorna-production
+      cancel-in-progress: false
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Check deployment hooks are configured
+        shell: bash
+        run: |
+          if [[ -z "$RENDER_DEPLOY_HOOK_URL" || -z "$VERCEL_DEPLOY_HOOK_URL" ]]; then
+            echo "::error::Set both RENDER_DEPLOY_HOOK_URL and VERCEL_DEPLOY_HOOK_URL as GitHub Actions secrets."
+            exit 1
+          fi
+      - name: Deploy backend to Render
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            --max-time 60 --request POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+          echo "Render deployment requested. Confirm live health separately."
+      - name: Deploy frontend to Vercel
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            --max-time 60 --request POST "$VERCEL_DEPLOY_HOOK_URL" > /dev/null
+          echo "Vercel deployment requested. Confirm published version separately."

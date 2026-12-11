@@ -126,6 +126,28 @@ The non-destructive alternative is `npm run seed:office-demo --prefix server` wi
 
 **Important:** Editing GitHub code alone cannot access or reset your actual Atlas database. You must run the command from a machine securely configured for your intended *development* Atlas database. If an existing hosted database contains valuable data, do not use this reset command against it.
 
+## Recover an existing admin account on Render
+
+If the manager login returns **401 Invalid credentials** after you configured `SEED_ON_START=true`, the user may already exist with a different password. Normal admin seeding intentionally does **not** overwrite existing passwords.
+
+For a one-time recovery, update these **private Render Environment** values (never commit them): `SEED_ON_START=true`, `SEED_ADMIN_EMAIL=admin@annapoorna.local`, `SEED_ADMIN_PASSWORD=<new unique private password of at least 12 characters>`, `SEED_ADMIN_RESET_PASSWORD=true`, and `SEED_ADMIN_RESET_CONFIRM_EMAIL=admin@annapoorna.local`. Keep the correct production `MONGODB_URI`. Redeploy, and check the logs for `Admin bootstrap: existing admin password recovered` (or `admin created` if absent). Then sign in with the **new** password. As soon as verified, set `SEED_ON_START=false`, `SEED_ADMIN_RESET_PASSWORD=false`, and **remove** `SEED_ADMIN_PASSWORD` and `SEED_ADMIN_RESET_CONFIRM_EMAIL` from Render. Redeploy once more. This operation preserves user ID, offices and orders; it refuses to convert a non-admin account. Never use a password shared in chat.
+
+If the Render logs say `admin already exists; password unchanged`, the reset flags were not applied. If the log shows recovery but login remains 401, check Vercel's `VITE_API_URL` points to the same Render service and MongoDB database.
+
+## Deployment from GitHub Actions (opt-in)
+
+The workflow `.github/workflows/backend.yml` first runs backend and frontend lint, tests and frontend build. On a successful push to `main`, an optional `deploy` job triggers the Render backend and Vercel frontend deployment hooks. The deployment job is deliberately **disabled by default**, until both providers have been connected and configured.
+
+To enable it securely:
+
+1. In **Render service > Settings > Deploy Hook**, copy a deploy hook for the backend service connected to `main`.
+2. In **Vercel project > Settings > Git > Deploy Hooks**, create a production deploy hook for the `main` branch.
+3. In **GitHub repository > Settings > Secrets and variables > Actions > Secrets**, create `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL`, with the private URL values. Never paste URLs into committed files or logs.
+4. In the corresponding **Variables** tab, set `ENABLE_ACTIONS_DEPLOY=true`.
+5. Push to `main` or use workflow dispatch to run tests; the deployment job starts **only on push to main**, when the variable is enabled and both tests pass. Verify deployment health in the providers' dashboards.
+
+If Render and Vercel already auto-deploy directly from GitHub, **disable their built-in push auto-deploys when enabling this Actions job**, to avoid duplicate deployments. Render's `render.yaml` currently uses `autoDeployTrigger: checksPass`; change that setting to `off` in your actual provider configuration when switching exclusively to Actions-driven deployments. A successful HTTP response from the deploy hook means the deploy was **requested**, not necessarily completed; verify the live application afterwards.
+
 ## Deployment
 
 - **Render:** `render.yaml` configures Node 22, `server` root, `npm start`, `/api/health`, and the business timezone/cutoff. Set private `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`.

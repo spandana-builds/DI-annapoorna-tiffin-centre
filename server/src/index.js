@@ -5,7 +5,10 @@ import {seed} from './db/seed.js';
 
 const config=getConfig();
 await connectDb(config);
-if(process.env.SEED_ON_START==='true')await seed(config);
+if(process.env.SEED_ON_START==='true'){
+ const outcome=await seed(config);
+ console.log('Admin bootstrap:',outcome.passwordReset?'existing admin password recovered':outcome.created?'admin created':'admin already exists; password unchanged');
+}
 const server=createApp({config}).listen(config.port,()=>{
  console.log('API listening on '+config.port);
 });
