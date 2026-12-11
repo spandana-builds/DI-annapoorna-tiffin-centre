@@ -33,3 +33,11 @@ test('manager overview keeps core counts visible and secondary work in separate 
  assert.match(manager,/downloadProductionSheet/);
  assert.match(shell,/manager-minimal-header/);
 });
+
+test('branding is wordmark-only without AI-style sunburst and sparkle symbols',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+ assert.match(app,/className="brand-name">Annapoorna/);
+ assert.match(app,/className="hero-image-note"/);
+ assert.doesNotMatch(app,/[✺✦✳]/);
+ assert.doesNotMatch(app,/brand-mark|hero-image-note-icon/);
+});

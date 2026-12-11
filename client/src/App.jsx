@@ -30,7 +30,7 @@ export default function App(){
  return <>
   <div className="announcement-bar">ANNAPOORNA TIFFIN CENTRE <span className="announcement-separator">•</span> OFFICE LUNCH-BOX ORDERING <span className="announcement-separator">•</span> MYSURU</div>
   <header className="site-header">
-   <button type="button" className="brand" onClick={()=>navigate(token?landing:'home')}><span className="brand-mark" aria-hidden="true">✺</span> Annapoorna <small>OFFICE LUNCH BOXES</small></button>
+   <button type="button" className="brand" onClick={()=>navigate(token?landing:'home')}><span className="brand-name">Annapoorna</span> <small>OFFICE LUNCH BOXES</small></button>
    <nav aria-label="Main navigation">
     {token?<><button type="button" className="nav-active" onClick={()=>navigate(landing)}>{isAdmin?'Manager dashboard':isKitchen?'Kitchen production':'Office ordering'}</button><button type="button" onClick={signOut}>Sign out</button></>:<><button type="button" onClick={()=>navigate('home')}>How it works</button><button type="button" className="nav-active" onClick={()=>{setShowRegister(false);navigate('account')}}>Sign in</button></>}
    </nav>
@@ -41,7 +41,7 @@ export default function App(){
    {!token&&page==='home'&&<section className="office-home" aria-labelledby="office-home-title">
     <div className="office-hero">
      <div className="office-hero-copy">
-      <span className="hero-kicker"><span aria-hidden="true">✳</span> MADE FOR MYSURU OFFICES</span>
+      <span className="hero-kicker">MADE FOR MYSURU OFFICES</span>
       <h1 id="office-home-title">Good food.<br/><em>Perfect counts.</em></h1>
       <p className="office-home-lead">A simpler way to order office lunch boxes. Submit veg and non-veg quantities before <strong>10:00 AM IST</strong> and let both kitchens prepare exactly what's needed.</p>
       <div className="office-home-actions"><button type="button" onClick={()=>{setShowRegister(false);navigate('account')}}>Sign in to order <span aria-hidden="true">↗</span></button><button type="button" className="plain" onClick={()=>{setShowRegister(true);navigate('account')}}>Register your office</button></div>
@@ -49,7 +49,7 @@ export default function App(){
      </div>
      <div className="office-hero-visual">
       <img className="office-hero-image" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQsbuZtV3KSea59ZqAupjzv1UIoZRmKiSSVNxwmL2i6vl_EmXcgCbdWoWQ&s=10" alt="Photograph of a traditional Karnataka lunch served on a banana leaf" fetchPriority="high" referrerPolicy="no-referrer"/>
-      <div className="hero-image-note"><span className="hero-image-note-icon" aria-hidden="true">✦</span><span><strong>Lunch, sorted.</strong><small>Office meals · Veg & non-veg counts</small></span></div>
+      <div className="hero-image-note"><span><strong>Lunch, sorted.</strong><small>Office meals · Veg & non-veg counts</small></span></div>
      </div>
     </div>
     <div className="office-process-header"><span className="dash-eyebrow">HOW ANNAPOORNA WORKS</span><h2>From office to kitchen, in three steps.</h2><p>No WhatsApp confusion. No manual addition. Just the right number of lunch boxes.</p></div>
@@ -76,6 +76,6 @@ export default function App(){
    {token&&!isAdmin&&!isKitchen&&<OfficePortal token={token}/>}
    {token&&isKitchen&&<KitchenPortal token={token}/>}
   </main>
-  <footer className="site-footer"><div className="simple-footer-inner"><div className="simple-footer-brand"><strong>✺ Annapoorna</strong><p>Office lunch-box counts, confirmed before 10:00 AM IST.</p></div><div className="footer-meta"><span>Mysuru · Kitchen 1 &amp; Kitchen 2</span><small>Office lunch ordering, not a retail menu</small><small>Photos: <a href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQsbuZtV3KSea59ZqAupjzv1UIoZRmKiSSVNxwmL2i6vl_EmXcgCbdWoWQ&s=10" target="_blank" rel="noopener noreferrer">Pamri (public domain)</a> · <a href="https://commons.wikimedia.org/wiki/File:Karnataka_Vegetarian_Meal.jpg" target="_blank" rel="noopener noreferrer">Kalesh (CC BY-SA 4.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:South_Indian_Chicken_curry.jpg" target="_blank" rel="noopener noreferrer">Bluemantis07 (CC BY 4.0)</a></small><small>Photos are illustrative, not a guaranteed menu. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">BY-SA 4.0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">BY 4.0</a>. Cropped to fit.</small></div></div></footer>
+  <footer className="site-footer"><div className="simple-footer-inner"><div className="simple-footer-brand"><strong>Annapoorna</strong><p>Office lunch-box counts, confirmed before 10:00 AM IST.</p></div><div className="footer-meta"><span>Mysuru · Kitchen 1 &amp; Kitchen 2</span><small>Office lunch ordering, not a retail menu</small><small>Photos: <a href="https://commons.wikimedia.org/wiki/File:Lunch_from_Karnataka_on_a_plantain_leaf.jpg" target="_blank" rel="noopener noreferrer">Pamri (public domain)</a> · <a href="https://commons.wikimedia.org/wiki/File:Karnataka_Vegetarian_Meal.jpg" target="_blank" rel="noopener noreferrer">Kalesh (CC BY-SA 4.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:South_Indian_Chicken_curry.jpg" target="_blank" rel="noopener noreferrer">Bluemantis07 (CC BY 4.0)</a></small><small>Photos are illustrative, not a guaranteed menu. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">BY-SA 4.0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">BY 4.0</a>. Cropped to fit.</small></div></div></footer>
  </>;
 }
