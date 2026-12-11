@@ -13,7 +13,7 @@ export default function OfficePortal({token}){
   <p className="office-intro">A single confirmed daily count, sent to your assigned kitchen.</p>
   {error&&<p role="alert" className="error">{error}</p>}{notice&&<p role="status" className="notice">{notice}</p>}
   {!data&&!error&&<p>Loading office details…</p>}
-  {data&&!data.office&&<div className="office-empty"><h2>No office linked yet</h2><p>Ask the admin to assign your registered account to an office first.</p></div>}
+  {data&&!data.office&&<div className="office-empty"><h2>No office linked yet</h2><p>Your account is registered. Ask the manager to link your email to an office and assign a kitchen before ordering.</p></div>}
   {data?.office&&<><div className="office-facts"><div><small>OFFICE</small><strong>{data.office.name}</strong></div><div><small>KITCHEN</small><strong>{data.office.kitchenId==='kitchen-1'?'Kitchen 1':'Kitchen 2'}</strong></div><div><small>SERVICE DATE</small><strong>{data.window.businessDate}</strong></div></div>
    <div className={data.window.open?'office-window-open':'cart-cutoff-note'} role="status">{data.window.message}</div>
    {data.currentOrder&&<p className="office-confirmation">Today's saved count: <strong>{data.currentOrder.boxes} boxes</strong> {data.currentOrder.vegCount!=null&&data.currentOrder.nonVegCount!=null?<span>({data.currentOrder.vegCount} veg, {data.currentOrder.nonVegCount} non-veg)</span>:<span>(previously saved without a dietary breakdown — enter veg/non-veg to update)</span>}</p>}

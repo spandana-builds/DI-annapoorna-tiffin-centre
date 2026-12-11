@@ -51,7 +51,7 @@ export async function listOffices(){
 export async function saveOffice(input,id){
  if(!KITCHEN_IDS.includes(input.kitchenId))throw new HttpError(400,'Invalid kitchen',null,'INVALID_INPUT');
  const user=await User.findOne({email:input.customerEmail.toLowerCase(),role:'customer'}).lean();
- if(!user)throw new HttpError(404,'Register the customer account before assigning this office',null,'CUSTOMER_NOT_FOUND');
+ if(!user)throw new HttpError(404,'Register the office representative account before assigning this office',null,'CUSTOMER_NOT_FOUND');
  const existing=id?await Office.findById(id):null;
  if(id&&!existing)throw new HttpError(404,'Office not found',null,'NOT_FOUND');
  const owner=await Office.findOne({userId:user._id,...(id?{_id:{$ne:id}}:{})}).lean();

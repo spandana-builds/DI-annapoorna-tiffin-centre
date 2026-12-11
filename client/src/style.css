@@ -843,3 +843,39 @@ footer strong,footer span,footer a {position:relative;z-index:1;}
 .dietary-tag-veg{color:#2e804c;background:#ecf7ed;border-color:#afdcba;}
 .dietary-tag-non-veg{color:#a54c38;background:#fff1eb;border-color:#e9baa9;}
 .dietary-tag-unspecified{color:#746e55;background:#f7f4ec;border-color:#e4ddc8;}
+
+/* Small, sprint-relevant kitchen operations tools */
+.office-live-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.office-refresh-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:#526b59;white-space:nowrap;}
+.office-refresh-toggle input{width:16px;height:16px;accent-color:#245b43;}
+.office-kitchen-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.office-kitchen-head h4{margin:0;}
+.admin-v2 .office-copy,.office-copy{padding:7px 10px;border-radius:8px;font-size:11px;font-weight:700;background:#e1eee3;color:#1a5532;border:1px solid #badac0;}
+.office-copy:hover{background:#cfe6d2;}
+@media(max-width:600px){.office-live-controls{width:100%;justify-content:space-between;}.office-kitchen-head{align-items:start;}}
+
+/* Office-only sprint experience. The old retail styles remain unused for data-safe migration. */
+.office-only-main{min-height:calc(100vh - 235px);}
+.office-home{max-width:1180px;margin:0 auto;padding:75px 28px 90px;}
+.office-home>.dash-eyebrow{color:#44805c;letter-spacing:2px;}
+.office-home h1{max-width:870px;font-size:clamp(36px,5.4vw,67px);line-height:1.1;color:#163c2b;margin:20px 0 23px;}
+.office-home h1 em{color:#4a805f;}
+.office-home-lead{max-width:780px;color:#58705c;font-size:clamp(15px,1.7vw,19px);line-height:1.85;}
+.office-home-actions{display:flex;gap:13px;flex-wrap:wrap;margin:30px 0 52px;}
+.office-home-actions button{padding:13px 22px;}
+.office-home-actions .plain{border:1px solid #bfcdbe;background:white;color:#204b35;}
+.office-home-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;}
+.office-home-steps article{background:white;border:1px solid #e0e8dd;border-radius:18px;padding:25px;box-shadow:0 10px 24px #153b2b08;}
+.office-home-steps article>span{color:#40805a;font-size:13px;font-weight:800;}
+.office-home-steps h2{font-size:22px;color:#1b4631;margin:12px 0;}
+.office-home-steps p{font-size:13px;color:#6c7b6d;margin:0;}
+.office-home-scope{font-size:12px;color:#6e806f;margin-top:27px;}
+.office-auth{max-width:530px;margin:54px auto 80px;padding:32px;}
+.office-auth h1{font-size:32px;margin:14px 0;}
+.office-auth>p{color:#657769;margin:0 0 20px;}
+.office-auth form{display:grid;gap:14px;}
+.office-auth form label{display:grid;gap:6px;}
+.office-auth form button{margin-top:6px;}
+.office-auth>.plain{margin-top:17px;}
+.office-manager-shell{min-height:650px;}
+@media(max-width:780px){.office-home{padding:44px 20px 60px;}.office-home-steps{grid-template-columns:1fr;}.office-home-steps article{padding:20px;}.office-auth{margin:26px 15px 55px;padding:24px;}}
