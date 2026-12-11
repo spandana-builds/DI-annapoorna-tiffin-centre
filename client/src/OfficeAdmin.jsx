@@ -75,37 +75,43 @@ export default function OfficeAdmin({token}){
     <button type="button" className="office-export" disabled={!report} onClick={downloadProductionSheet}>Export CSV</button>
    </div>
   </div>}
-  {tab==='overview'&&<div className="manager-overview">
-   <div className="manager-live-strip">
-    <span><span className="manager-live-dot" aria-hidden="true"/> Confirmed orders</span>
-    <span>{lastSynced?'Updated '+lastSynced.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' IST':'Loading counts…'}</span>
-    <label className="office-refresh-toggle"><input type="checkbox" checked={autoRefresh} onChange={e=>setAutoRefresh(e.target.checked)}/> Auto-refresh</label>
-   </div>
+  {tab==='overview'&&<div className="manager-overview manager-focus">
    {report?<>
-    <div className="manager-kpis" aria-label="Daily lunch order totals">
-     <article className="manager-kpi manager-kpi-primary"><small>Confirmed lunch boxes</small><strong>{report.totalBoxes}</strong><span>Typical daily volume: 250</span></article>
-     <article className="manager-kpi"><small>Vegetarian</small><strong>{report.totalVeg}</strong><span>Confirmed veg boxes</span></article>
-     <article className="manager-kpi"><small>Non-vegetarian</small><strong>{report.totalNonVeg}</strong><span>Confirmed non-veg boxes</span></article>
-     <article className="manager-kpi"><small>Offices ordered</small><strong>{report.totalOffices}<small> / {activeOffices}</small></strong><span>{pendingOffices?`${pendingOffices} awaiting orders`:'All active offices covered'}</span></article>
+    <section className="manager-briefing" aria-label="Today's confirmed lunch production">
+     <div className="manager-briefing-lead">
+      <span className="dash-eyebrow">CONFIRMED PRODUCTION</span>
+      <strong>{report.totalBoxes}<small> boxes</small></strong>
+      <div className="manager-briefing-progress" role="progressbar" aria-label="Daily orders relative to 250 typical boxes" aria-valuemin={0} aria-valuemax={250} aria-valuenow={Math.min(report.totalBoxes,250)}><div style={{width:Math.min(100,report.totalBoxes/250*100)+'%'}}/></div>
+      <p>{Math.round(report.totalBoxes/250*100)}% of the usual 250-box day <span>· Not an order cap</span></p>
+     </div>
+     <div className="manager-briefing-metrics">
+      <div><span>Vegetarian</span><strong>{report.totalVeg}</strong><small>lunch boxes</small></div>
+      <div><span>Non-vegetarian</span><strong>{report.totalNonVeg}</strong><small>lunch boxes</small></div>
+      <div><span>Offices ordered</span><strong>{report.totalOffices}<small> / {activeOffices}</small></strong><small>{pendingOffices?pendingOffices+' awaiting orders':'All active offices covered'}</small></div>
+     </div>
+    </section>
+    {(report.totalBoxes>250||report.totalUnclassified>0||pendingOffices>0)&&<div className="manager-alerts">
+     {report.totalBoxes>250&&<p className="office-capacity-note" role="status">Orders are {report.totalBoxes-250} boxes above the usual daily volume. Verify kitchen capacity.</p>}
+     {report.totalUnclassified>0&&<p className="office-legacy-notice" role="status">{report.totalUnclassified} boxes need a veg/non-veg classification.</p>}
+     {pendingOffices>0&&<div className="manager-followup"><span><strong>{pendingOffices} {pendingOffices===1?'office':'offices'} awaiting orders</strong><small>Check which offices have not submitted.</small></span><button type="button" className="plain" onClick={()=>setTab('orders')}>Review orders</button></div>}
+    </div>}
+    <section className="manager-simple-kitchens" aria-labelledby="manager-kitchens-summary-title">
+     <div className="manager-simple-head">
+      <div><h3 id="manager-kitchens-summary-title">Kitchen allocation</h3><p>Confirmed boxes for the selected service date.</p></div>
+      <button type="button" className="manager-text-link" onClick={()=>setTab('kitchens')}>View handoff →</button>
+     </div>
+     <div className="manager-simple-kitchen-list">{report.kitchens.map(k=><div key={k.id} className="manager-simple-kitchen-row">
+      <div className="manager-simple-kitchen-name"><strong>{k.name}</strong><span>{k.offices} {k.offices===1?'office':'offices'}</span></div>
+      <div className="manager-simple-kitchen-diet"><span>{k.vegCount} veg</span><span>{k.nonVegCount} non-veg</span>{k.unclassifiedBoxes>0&&<span>{k.unclassifiedBoxes} unclassified</span>}</div>
+      <div className="manager-simple-kitchen-total"><strong>{k.boxes}</strong><small>boxes</small></div>
+     </div>)}</div>
+    </section>
+    <div className="manager-overview-footer">
+     <span><span className="manager-live-dot" aria-hidden="true"/> {lastSynced?'Updated '+lastSynced.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' IST':'Waiting for counts'}</span>
+     <label className="office-refresh-toggle"><input type="checkbox" checked={autoRefresh} onChange={e=>setAutoRefresh(e.target.checked)}/> Auto-refresh every 10s</label>
+     <button type="button" className="manager-text-link" onClick={()=>setTab('orders')}>All office orders →</button>
     </div>
-    {report.totalBoxes>250&&<p className="office-capacity-note" role="status">Orders exceed the usual 250-box reference by {report.totalBoxes}. Confirm preparation capacity with both kitchens.</p>}
-    {report.totalUnclassified>0&&<p className="office-legacy-notice" role="status">{report.totalUnclassified} older boxes are missing a veg/non-veg classification.</p>}
-    <section className="manager-glance" aria-labelledby="manager-glance-title">
-     <div className="manager-section-head"><div><span className="dash-eyebrow">PRODUCTION SNAPSHOT</span><h3 id="manager-glance-title">Your two kitchens</h3><p>Confirmed orders assigned to each kitchen.</p></div><button type="button" className="plain" onClick={()=>setTab('kitchens')}>Open kitchen details</button></div>
-     <div className="manager-glance-grid">{report.kitchens.map(k=><article key={k.id} className="manager-glance-kitchen">
-      <div><strong>{k.name}</strong><span>{k.offices} {k.offices===1?'office':'offices'}</span></div>
-      <strong className="manager-glance-total">{k.boxes}<small> boxes</small></strong>
-      <div className="manager-glance-split"><span>Veg <b>{k.vegCount}</b></span><span>Non-veg <b>{k.nonVegCount}</b></span></div>
-     </article>)}</div>
-    </section>
-    {pendingOffices>0&&<div className="manager-followup"><div><strong>{pendingOffices} {pendingOffices===1?'office hasn’t':'offices haven’t'} ordered</strong><p>See who still needs a follow-up before the 10:00 AM cutoff.</p></div><button type="button" className="plain" onClick={()=>setTab('orders')}>View office orders</button></div>}
-    <section className="manager-reference" aria-label="Typical daily volume">
-     <div><strong>{Math.round(report.totalBoxes/250*100)}%</strong><span>of typical 250-box daily volume</span></div>
-     <div className="manager-reference-track"><div style={{width:Math.min(100,report.totalBoxes/250*100)+'%'}}/></div>
-     <span>250 is a planning reference, not an order limit.</span>
-    </section>
-    <button type="button" className="manager-text-link" onClick={()=>setTab('orders')}>View company-wise orders →</button>
-    <div className="manager-optional"><button type="button" className="manager-text-link" onClick={()=>setShowExample(value=>!value)} aria-expanded={showExample}>{showExample?'Hide':'Show'} original sprint example</button>{showExample&&<BriefScenario/>}</div>
+    <div className="manager-optional"><button type="button" className="manager-text-link" onClick={()=>setShowExample(value=>!value)} aria-expanded={showExample}>{showExample?'Hide':'Show'} sprint example</button>{showExample&&<BriefScenario/>}</div>
    </>:<div className="manager-empty">Loading production data…</div>}
   </div>}
   {tab==='orders'&&<>{report?<CompanyOrdersPanel offices={offices} report={report}/>:<div className="manager-empty">Loading office orders…</div>}</>}

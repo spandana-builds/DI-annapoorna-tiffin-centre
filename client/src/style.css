@@ -448,3 +448,57 @@ body{background:linear-gradient(170deg,#fcfaf5 5%,#f7f7f0 66%,#fcfaf6)}
 .manager-clean .manager-order-table thead th{background:#f4f7f2}
 @media(max-width:800px){.manager-glance-grid{grid-template-columns:1fr}.manager-header-tag{display:none}}
 @media(max-width:550px){.admin-v2{padding:14px 12px 50px}.admin-workspace-top.manager-page-header{padding:19px}.manager-tabs{gap:3px;margin-bottom:17px}.manager-tab{min-width:0;padding:11px 13px;font-size:12px}.manager-kpi{padding:13px}.manager-kpis{gap:8px}.manager-kpi strong{font-size:28px}.manager-glance,.manager-kitchen-panel,.manager-management{padding:16px}.manager-glance-kitchen{padding:13px}.manager-clean .manager-orders{padding:14px}.manager-reference{padding:12px}.manager-toolbar-actions label{width:100%}}
+
+/* Manager v4: calm, task-oriented production dashboard. Previous legacy cards are unused. */
+.admin-v2{max-width:1120px;padding:24px 20px 64px}
+.admin-workspace-top.manager-minimal-header{padding:5px 0 19px;background:transparent;border:0;border-bottom:1px solid #e1e7df;border-radius:0;margin-bottom:10px;box-shadow:none}
+.manager-minimal-header h1{margin:5px 0;font-size:clamp(25px,3vw,33px)}
+.manager-minimal-header p{font-size:12px}
+.manager-clean .manager-tabs{gap:18px;padding:0;margin-bottom:20px}
+.manager-clean .manager-tab{padding:11px 3px;margin-right:14px;font-size:12px;font-weight:700;border-bottom:2px solid transparent;border-radius:0}
+.manager-clean .manager-tab.is-selected,.manager-clean .manager-tab.is-selected:hover:not(:disabled){background:transparent;border-color:#226240;border-radius:0;box-shadow:none}
+.manager-clean .manager-tab:hover:not(:disabled){background:transparent;color:#245a3c;border-radius:0}
+.manager-clean .manager-toolbar{margin:0 0 18px;gap:12px}
+.manager-clean .manager-toolbar h2{font-size:20px}
+.manager-clean .manager-toolbar p{font-size:12px}
+.manager-briefing{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.45fr);gap:24px;background:white;border:1px solid #e1e8df;border-radius:14px;padding:24px;margin-bottom:18px}
+.manager-briefing-lead{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-right:24px;border-right:1px solid #e2e9df}
+.manager-briefing-lead>strong{display:block;font-size:clamp(48px,6vw,65px);line-height:1.2;font-weight:800;color:#214d34;font-variant-numeric:tabular-nums;margin-top:8px}
+.manager-briefing-lead>strong small{font-size:14px;font-weight:600;color:#758776}
+.manager-briefing-lead p{font-size:11px;color:#718172;margin:9px 0 0}
+.manager-briefing-lead p span{color:#829286}
+.manager-briefing-progress{height:7px;width:100%;max-width:315px;background:#e4ece2;border-radius:10px;overflow:hidden;margin-top:10px}
+.manager-briefing-progress>div{height:100%;background:#468c60;border-radius:10px}
+.manager-briefing-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:15px}
+.manager-briefing-metrics>div{min-width:0}
+.manager-briefing-metrics>div+div{border-left:1px solid #e7ece4;padding-left:15px}
+.manager-briefing-metrics>div>span{display:block;font-size:11px;color:#677b6d}
+.manager-briefing-metrics>div>strong{display:block;font-size:32px;line-height:1.3;margin:8px 0 2px;color:#204b35;font-variant-numeric:tabular-nums}
+.manager-briefing-metrics>div>strong small{font-size:13px;color:#8b9b8e}
+.manager-briefing-metrics>div>small{font-size:10px;color:#7d8c80}
+.manager-alerts{display:grid;gap:9px;margin-bottom:18px}
+.manager-alerts .office-capacity-note,.manager-alerts .office-legacy-notice,.manager-alerts .manager-followup{margin:0}
+.manager-alerts .manager-followup{padding:12px 16px;background:#fcf9f0}
+.manager-alerts .manager-followup strong,.manager-alerts .manager-followup small{display:block}
+.manager-alerts .manager-followup small{font-size:11px;color:#927850;margin-top:3px}
+.manager-simple-kitchens{background:white;border:1px solid #e1e8df;border-radius:14px;padding:22px 23px}
+.manager-simple-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.manager-simple-head h3{font-size:20px;color:#214b34;margin:0 0 4px}
+.manager-simple-head p{font-size:11px;color:#728375;margin:0}
+.manager-simple-kitchen-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(160px,1.4fr) 75px;gap:18px;align-items:center;padding:17px 0;border-top:1px solid #edf1ea}
+.manager-simple-kitchen-name strong,.manager-simple-kitchen-name span{display:block}
+.manager-simple-kitchen-name strong{font-size:13px;color:#234b35}
+.manager-simple-kitchen-name span{font-size:11px;color:#718574;margin-top:4px}
+.manager-simple-kitchen-diet{display:flex;gap:8px;flex-wrap:wrap}
+.manager-simple-kitchen-diet span{font-size:11px;padding:6px 10px;border:1px solid #e0e9df;background:#f7faf5;color:#476650;border-radius:7px}
+.manager-simple-kitchen-total{text-align:right}
+.manager-simple-kitchen-total strong,.manager-simple-kitchen-total small{display:block}
+.manager-simple-kitchen-total strong{font-size:25px;color:#1f5135;line-height:1.3;font-variant-numeric:tabular-nums}
+.manager-simple-kitchen-total small{font-size:10px;color:#718474}
+.manager-overview-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 3px;border-bottom:1px solid #e5ebe3;font-size:11px;color:#667b6c}
+.manager-overview-footer>span{display:flex;align-items:center;gap:7px}
+.manager-overview-footer .manager-text-link{font-size:11px}
+.manager-focus .manager-optional{padding-top:6px}
+.manager-focus .manager-optional>.manager-text-link{color:#758576;font-size:11px}
+@media(max-width:850px){.manager-briefing{grid-template-columns:1fr;gap:18px}.manager-briefing-lead{border-right:0;padding:0 0 18px;border-bottom:1px solid #e2e9df}}
+@media(max-width:600px){.admin-v2{padding:14px 12px 45px}.manager-briefing{padding:18px}.manager-briefing-metrics{gap:8px}.manager-briefing-metrics>div+div{padding-left:9px}.manager-briefing-metrics>div>strong{font-size:27px}.manager-briefing-metrics>div>span{font-size:10px}.manager-simple-kitchens{padding:16px}.manager-simple-kitchen-row{grid-template-columns:1fr auto;gap:8px}.manager-simple-kitchen-diet{grid-column:1/-1;grid-row:2}.manager-simple-kitchen-total{grid-column:2;grid-row:1}.manager-clean .manager-tabs{gap:10px}.manager-clean .manager-tab{margin-right:8px}}

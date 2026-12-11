@@ -32,7 +32,7 @@ export default function OfficePortal({token}){
     <p className="office-intro">One accurate order for your office. Your kitchen gets the exact veg and non-veg counts.</p>
     <span className="order-hero-pill"><span aria-hidden="true">◷</span> Order before 10:00 AM IST</span>
    </div>
-   <div className="order-hero-mark"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Lunch_from_Karnataka_on_a_plantain_leaf.jpg/960px-Lunch_from_Karnataka_on_a_plantain_leaf.jpg" alt="Real Karnataka lunch served with rice and traditional side dishes" loading="lazy" referrerPolicy="no-referrer"/></div>
+   <div className="order-hero-mark"><img src="https://images.jdmagicbox.com/justdial/icons/website/dishes/south_indian_veg_thali.jpg" alt="Real Karnataka lunch served with rice and traditional side dishes" loading="lazy" referrerPolicy="no-referrer"/></div>
   </div>
   {error&&<p role="alert" className="error">{error}</p>}{notice&&<p role="status" className="notice">{notice}</p>}
   {!data&&!error&&<p>Loading office details…</p>}

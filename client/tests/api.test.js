@@ -16,3 +16,20 @@ test('real lunch photos replace all cartoon imagery and include reuse credits',a
  assert.match(css,/\.order-hero-mark img\{/);
  assert.doesNotMatch(app+office,/\/illustrations\/|Lunch-box illustration|lunch-hero\.svg|veg-lunch\.svg|nonveg-lunch\.svg/);
 });
+
+test('manager overview keeps core counts visible and secondary work in separate tabs',async()=>{
+ const manager=await readFile(new URL('../src/OfficeAdmin.jsx',import.meta.url),'utf8');
+ const shell=await readFile(new URL('../src/Admin.jsx',import.meta.url),'utf8');
+ assert.match(manager,/manager-briefing/);
+ assert.match(manager,/manager-simple-kitchen-list/);
+ assert.match(manager,/report\.totalVeg/);
+ assert.match(manager,/report\.totalNonVeg/);
+ assert.match(manager,/report\.totalBoxes/);
+ assert.match(manager,/tab==='orders'/);
+ assert.match(manager,/tab==='kitchens'/);
+ assert.match(manager,/tab==='offices'/);
+ assert.match(manager,/tab==='staff'/);
+ assert.match(manager,/CompanyOrdersPanel/);
+ assert.match(manager,/downloadProductionSheet/);
+ assert.match(shell,/manager-minimal-header/);
+});
