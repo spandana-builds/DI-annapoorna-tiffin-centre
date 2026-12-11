@@ -10,6 +10,7 @@ export default function OfficeAdmin({token}){
  const [tab,setTab]=useState('overview');
  const [showHandoff,setShowHandoff]=useState(false);
  const [showExample,setShowExample]=useState(false);
+ const [approvalKitchens,setApprovalKitchens]=useState({});
  const [pendingRepresentatives,setPendingRepresentatives]=useState([]),[staff,setStaff]=useState([]),[staffEmail,setStaffEmail]=useState(''),[staffKitchen,setStaffKitchen]=useState('kitchen-1'),[offices,setOffices]=useState([]),[kitchens,setKitchens]=useState([]),[report,setReport]=useState(null),[date,setDate]=useState(''),[autoRefresh,setAutoRefresh]=useState(true),[lastSynced,setLastSynced]=useState(null),[form,setForm]=useState(blank),[edit,setEdit]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const activeOffices=offices.filter(o=>o.active).length;
  const pendingOffices=Math.max(0,activeOffices-(report?.totalOffices||0));
@@ -23,6 +24,15 @@ export default function OfficeAdmin({token}){
   await loadReport();
  },[token,loadReport]);
  useEffect(()=>{load().catch(e=>setError(e.message))},[load]);
+ useEffect(()=>{
+  let alive=true;
+  const check=()=>{if(document.visibilityState==='visible')api('/admin/pending-representatives',{token}).then(result=>{if(alive)setPendingRepresentatives(result.representatives)}).catch(()=>{})};
+  const timer=setInterval(check,30000);
+  const onFocus=()=>check();
+  window.addEventListener('focus',onFocus);
+  return ()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',onFocus)};
+ },[token]);
+
  useEffect(()=>{
   if(!autoRefresh)return undefined;
   let active=true;
@@ -45,6 +55,16 @@ export default function OfficeAdmin({token}){
    setNotice('Kitchen staff assigned. They must sign in again to open their kitchen dashboard.');
   }catch(err){setError(err.message)}finally{setBusy(false)}
  }
+ async function approveRegistration(person){
+  setBusy(true);setError('');setNotice('');
+  try{
+   await api('/admin/pending-representatives/'+person.id+'/approve',{
+    token,method:'POST',body:{kitchenId:approvalKitchens[person.id]||'kitchen-1'}
+   });
+   await load();
+   setNotice(person.officeName+' approved and assigned to '+(approvalKitchens[person.id]==='kitchen-2'?'Kitchen 2':'Kitchen 1')+'.');
+  }catch(err){setError(err.message)}finally{setBusy(false)}
+ }
  function editOffice(o){setTab('offices');setEdit(o.id);setForm({name:o.name,customerEmail:o.customerEmail||'',kitchenId:o.kitchenId,active:o.active});}
  async function copyKitchenSummary(kitchen){
   if(!report)return;
@@ -63,7 +83,7 @@ export default function OfficeAdmin({token}){
  }
  return <div className="office-admin manager-clean">
   <nav className="manager-tabs" aria-label="Manager dashboard sections">
-   {tabs.map(item=><button key={item.id} type="button" className={tab===item.id?'manager-tab is-selected':'manager-tab'} aria-current={tab===item.id?'page':undefined} onClick={()=>{setTab(item.id);setError('');setNotice('')}}>{item.label}</button>)}
+   {tabs.map(item=><button key={item.id} type="button" className={tab===item.id?'manager-tab is-selected':'manager-tab'} aria-current={tab===item.id?'page':undefined} onClick={()=>{setTab(item.id);setError('');setNotice('')}}>{item.label}{item.id==='offices'&&pendingRepresentatives.length>0&&<span className="manager-approval-count" aria-label={pendingRepresentatives.length+' pending approval requests'}>{pendingRepresentatives.length}</span>}</button>)}
   </nav>
   {error&&<p role="alert" className="error">{error}</p>}
   {notice&&<p role="status" className="notice">{notice}</p>}
@@ -132,24 +152,25 @@ export default function OfficeAdmin({token}){
    </>:<div className="manager-empty">Loading kitchen production…</div>}
   </div>}
   {tab==='offices'&&<div className="manager-management">
-   <div className="manager-section-head"><div><span className="dash-eyebrow">OFFICE DIRECTORY</span><h2>Office assignments</h2><p>Manage registered offices and their kitchen destinations.</p></div></div>
+   <div className="manager-section-head"><div><span className="dash-eyebrow">OFFICE APPROVALS</span><h2>Office registrations</h2><p>Representatives submit their own office details. Review their requests and assign a production kitchen.</p></div><button type="button" className="plain" disabled={busy} onClick={()=>load().catch(e=>setError(e.message))}>Refresh requests</button></div>
    <section className="manager-pending-offices" aria-labelledby="pending-offices-title">
-    <div className="manager-section-head"><div><h3 id="pending-offices-title">New office registrations <span className="manager-count">{pendingRepresentatives.length}</span></h3><p>Review the office name supplied during signup. Choose a kitchen to activate ordering.</p></div></div>
-    {pendingRepresentatives.length?<div className="manager-pending-list">{pendingRepresentatives.map(person=><article key={person.id}><div><strong>{person.officeName||'Office name not supplied'}</strong><small>{person.name} · {person.email}</small></div><button type="button" className="plain" onClick={()=>{setEdit(null);setForm({name:person.officeName||'',customerEmail:person.email,kitchenId:'kitchen-1',active:true})}}>Assign kitchen</button></article>)}</div>:<p className="manager-pending-empty">No representatives awaiting office assignment.</p>}
+    <div className="manager-section-head"><div><h3 id="pending-offices-title">Awaiting approval <span className="manager-count">{pendingRepresentatives.length}</span></h3><p>Choose a kitchen and approve. Names and emails come directly from registration.</p></div></div>
+    {pendingRepresentatives.length?<div className="manager-pending-list">{pendingRepresentatives.map(person=><article key={person.id}>
+     <div className="manager-pending-identity"><strong>{person.officeName||'Office name missing'}</strong><small>Representative: {person.name}</small><small>{person.email}</small>{!person.officeName&&<small className="manager-pending-warning">The representative must provide an office name before approval.</small>}</div>
+     {person.officeName&&<div className="manager-pending-actions"><label>Assign kitchen<select aria-label={'Kitchen for '+person.officeName} value={approvalKitchens[person.id]||'kitchen-1'} onChange={event=>setApprovalKitchens(v=>({...v,[person.id]:event.target.value}))}><option value="kitchen-1">Kitchen 1</option><option value="kitchen-2">Kitchen 2</option></select></label><button type="button" disabled={busy} onClick={()=>approveRegistration(person)}>Approve &amp; assign</button></div>}
+    </article>)}</div>:<p className="manager-pending-empty">No requests awaiting approval. New representative registrations will appear here.</p>}
    </section>
-   <div className="office-admin-grid">
-    <section className="office-editor"><h3>{edit?'Edit office':'Add an office'}</h3><p>Link a registered office representative to one kitchen.</p>
-     <form onSubmit={save}><label>Office name<input required minLength={2} maxLength={120} value={form.name} onChange={e=>setForm(v=>({...v,name:e.target.value}))}/></label>
-      <label>Representative email<input required type="email" value={form.customerEmail} onChange={e=>setForm(v=>({...v,customerEmail:e.target.value}))} placeholder="office@example.com"/></label>
-      <label>Assigned kitchen<select value={form.kitchenId} onChange={e=>setForm(v=>({...v,kitchenId:e.target.value}))}>{(kitchens.length?kitchens:[{_id:'kitchen-1',name:'Kitchen 1'},{_id:'kitchen-2',name:'Kitchen 2'}]).map(k=><option key={k._id} value={k._id}>{k.name}</option>)}</select></label>
-      {edit&&<label className="check"><input type="checkbox" checked={form.active} onChange={e=>setForm(v=>({...v,active:e.target.checked}))}/> Active office</label>}
-      <div className="line"><button disabled={busy}>{edit?'Save changes':'Add office'}</button>{edit&&<button type="button" className="plain" onClick={()=>{setEdit(null);setForm(blank)}}>Cancel</button>}</div>
-     </form>
-    </section>
-    <section className="office-list"><h3>Registered offices <span className="manager-count">{offices.length}</span></h3>
-     {offices.length?offices.map(o=><article key={o.id}><div><strong>{o.name}</strong><p>{o.customerEmail}</p><small>{o.kitchenId==='kitchen-1'?'Kitchen 1':'Kitchen 2'} · {o.active?'Active':'Inactive'}</small></div><button type="button" className="plain" onClick={()=>editOffice(o)}>Edit</button></article>):<p>No offices yet. Register an office to begin receiving lunch-box orders.</p>}
-    </section>
-   </div>
+   <section className="office-list manager-approved-list"><div className="manager-section-head"><div><h3>Approved offices <span className="manager-count">{offices.length}</span></h3><p>Change an existing office's kitchen or active status when needed.</p></div></div>
+    {offices.length?offices.map(o=><article key={o.id}><div><strong>{o.name}</strong><p>{o.customerEmail}</p><small>{o.kitchenId==='kitchen-1'?'Kitchen 1':'Kitchen 2'} · {o.active?'Active':'Inactive'}</small></div><button type="button" className="plain" onClick={()=>editOffice(o)}>Manage</button></article>):<p>No approved offices yet. An office will appear here once its registration is approved.</p>}
+   </section>
+   {edit&&<section className="office-editor manager-edit-office"><div className="manager-section-head"><div><h3>Manage approved office</h3><p>Keep the representative's registered details; only update their kitchen or availability.</p></div><button type="button" className="plain" onClick={()=>{setEdit(null);setForm(blank)}}>Close</button></div>
+    <form onSubmit={save}>
+     <div className="manager-readonly-office"><strong>{form.name}</strong><span>{form.customerEmail}</span></div>
+     <label>Assigned kitchen<select value={form.kitchenId} onChange={e=>setForm(v=>({...v,kitchenId:e.target.value}))}>{(kitchens.length?kitchens:[{_id:'kitchen-1',name:'Kitchen 1'},{_id:'kitchen-2',name:'Kitchen 2'}]).map(k=><option key={k._id} value={k._id}>{k.name}</option>)}</select></label>
+     <label className="check"><input type="checkbox" checked={form.active} onChange={e=>setForm(v=>({...v,active:e.target.checked}))}/> Active office</label>
+     <div className="line"><button disabled={busy}>Save assignment</button><button type="button" className="plain" onClick={()=>{setEdit(null);setForm(blank)}}>Cancel</button></div>
+    </form>
+   </section>}
   </div>}
   {tab==='staff'&&<section className="office-staff-section manager-management">
    <span className="dash-eyebrow">KITCHEN ACCESS</span><h2>Kitchen staff</h2>

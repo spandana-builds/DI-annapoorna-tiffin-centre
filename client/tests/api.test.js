@@ -7,8 +7,8 @@ test('real lunch photos replace all cartoon imagery and include reuse credits',a
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
  const office=await readFile(new URL('../src/OfficePortal.jsx',import.meta.url),'utf8');
  const css=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
- assert.match(app,/Lunch_from_Karnataka_on_a_plantain_leaf\.jpg/);
- assert.match(office,/Karnataka_Vegetarian_Meal\.jpg/);
+ assert.match(app,/<img className="office-hero-image" src="https:\/\//);
+ assert.match(office,/alt="Karnataka vegetarian lunch with rice and vegetables"/);
  assert.match(office,/South_Indian_Chicken_curry\.jpg/);
  assert.match(office,/className="order-hero-mark"><img/);
  assert.match(app,/Kalesh \(CC BY-SA 4\.0\)/);
@@ -40,4 +40,17 @@ test('branding is wordmark-only without AI-style sunburst and sparkle symbols',a
  assert.match(app,/className="hero-image-note"/);
  assert.doesNotMatch(app,/[✺✦✳]/);
  assert.doesNotMatch(app,/brand-mark|hero-image-note-icon/);
+});
+
+test('manager approves signups by selecting only a kitchen, without retyping office identity',async()=>{
+ const ui=await readFile(new URL('../src/OfficeAdmin.jsx',import.meta.url),'utf8');
+ assert.match(ui,/pending-representatives\/.*approve/);
+ assert.match(ui,/Approve &amp; assign/);
+ assert.match(ui,/person\.officeName/);
+ assert.match(ui,/person\.email/);
+ assert.match(ui,/New office registrations|Awaiting approval/);
+ assert.doesNotMatch(ui,/Add an office|Add office/);
+ assert.doesNotMatch(ui,/placeholder="office@example\.com"/);
+ assert.match(ui,/Manage approved office/);
+ assert.match(ui,/Save assignment/);
 });

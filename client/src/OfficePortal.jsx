@@ -36,7 +36,7 @@ export default function OfficePortal({token}){
   </div>
   {error&&<p role="alert" className="error">{error}</p>}{notice&&<p role="status" className="notice">{notice}</p>}
   {!data&&!error&&<p>Loading office details…</p>}
-  {data&&!data.office&&<div className="office-empty"><h2>No office linked yet</h2><p>Your account is registered. Ask the manager to link your email to an office and assign a kitchen before ordering.</p></div>}
+  {data&&!data.office&&<div className="office-empty"><h2>Office approval pending</h2><p>{data.pendingOfficeName?<>Your request for <strong>{data.pendingOfficeName}</strong> is registered. </>:'Your account is registered. '}The manager will review your office and assign Kitchen 1 or Kitchen 2 before you can order.</p><p className="office-muted">Once approved, refresh this page to access lunch ordering.</p></div>}
   {data?.office&&<><div className="office-facts"><div><small>OFFICE</small><strong>{data.office.name}</strong></div><div><small>KITCHEN</small><strong>{data.office.kitchenId==='kitchen-1'?'Kitchen 1':'Kitchen 2'}</strong></div><div><small>SERVICE DATE</small><strong>{data.window.businessDate}</strong></div></div>
    <div className={data.window.open?'office-window-open':'cart-cutoff-note'} role="status">{data.window.message}</div>
    {data.capacity&&<div className="office-available-capacity" role="status"><div><small>DAILY KITCHEN CAPACITY · BOTH KITCHENS</small><strong>{data.capacity.available} boxes available</strong></div><span>{data.capacity.confirmed} / {data.capacity.limit} confirmed</span></div>}

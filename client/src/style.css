@@ -516,3 +516,26 @@ body{background:linear-gradient(170deg,#fcfaf5 5%,#f7f7f0 66%,#fcfaf6)}
 .manager-pending-list small{font-size:11px;color:#687d6e;margin-top:3px}
 .manager-pending-list button{font-size:11px}
 .manager-pending-empty{font-size:12px;color:#768679;margin:11px 0 0}
+
+/* Office approvals: registration-first, no manual manager re-entry of name/email. */
+.manager-approved-list{margin-top:18px;box-shadow:none}
+.manager-approved-list>.manager-section-head{margin-bottom:10px}
+.manager-approved-list>.manager-section-head h3{margin:0 0 4px;color:var(--forest);font-size:20px}
+.manager-approved-list>.manager-section-head p{font-size:12px}
+.manager-pending-offices{margin-top:20px}
+.manager-pending-list article{gap:20px}
+.manager-pending-identity{flex:1;min-width:220px}
+.manager-pending-actions{display:flex;align-items:end;gap:11px;flex-wrap:wrap}
+.manager-pending-actions label{min-width:150px}
+.manager-pending-actions button{min-height:42px}
+.manager-pending-warning{color:#a0542b!important}
+.manager-edit-office{margin-top:18px;box-shadow:none}
+.manager-edit-office .manager-section-head{margin-bottom:15px}
+.manager-edit-office form{max-width:480px}
+.manager-readonly-office{padding:12px 14px;background:#f4f8f2;border-radius:10px;border:1px solid #dde7da;display:grid;gap:2px}
+.manager-readonly-office strong{color:var(--forest)}
+.manager-readonly-office span{font-size:12px;color:var(--muted)}
+@media(max-width:650px){.manager-pending-actions{width:100%}.manager-pending-actions label{flex:1}.manager-pending-actions button{flex:1}.manager-approved-list{padding:14px}}
+
+/* Pending approval indicator in the manager's Offices tab. */
+.manager-approval-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;border-radius:12px;background:#dbe9d8;color:#205b39;margin-left:7px;padding:0 5px;font-size:10px;font-weight:800}

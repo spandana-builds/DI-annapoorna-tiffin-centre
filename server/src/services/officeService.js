@@ -25,12 +25,14 @@ async function confirmedBoxes(date,session){
 export async function getMyOffice(userId,now,config){
  const office=await Office.findOne({userId,active:true}).lean();
  const window=ordering(now,config);
+ const pendingUser=office?null:await User.findById(userId).select('officeName').lean();
  const [currentOrder,total]=await Promise.all([
   office?OfficeOrder.findOne({officeId:office._id,serviceDate:window.businessDate}).lean():null,
   confirmedBoxes(window.businessDate)
  ]);
  return {office:office?{id:office._id,name:office.name,kitchenId:office.kitchenId}:null,
   currentOrder:currentOrder?viewOrder(currentOrder):null,window,
+  pendingOfficeName:office?null:(pendingUser?.officeName||null),
   capacity:{limit:DAILY_BOX_CAPACITY,confirmed:total,available:Math.max(0,DAILY_BOX_CAPACITY-total)}};
 }
 export async function submitOfficeOrder(userId,input,now,config){
@@ -85,6 +87,27 @@ export async function listOffices(){
  const users=await User.find({_id:{$in:offices.map(o=>o.userId)}}).lean();
  const map=new Map(users.map(u=>[u._id,u]));
  return offices.map(o=>viewOffice(o,map.get(o.userId)));
+}
+// Managers approve the office name and contact already captured at registration.
+// The request supplies only the kitchen; never trust a client-supplied name/email.
+export async function approveOfficeRegistration(userId,kitchenId){
+ if(!KITCHEN_IDS.includes(kitchenId))
+  throw new HttpError(400,'Invalid kitchen',null,'INVALID_INPUT');
+ const user=await User.findOne({_id:userId,role:'customer'}).lean();
+ if(!user)throw new HttpError(404,'Pending representative not found',null,'NOT_FOUND');
+ const officeName=user.officeName?.trim();
+ if(!officeName||officeName.length<2)
+  throw new HttpError(422,'This account was registered before office names were collected. The representative must provide their office name before approval.',null,'OFFICE_NAME_REQUIRED');
+ if(await Office.exists({userId:user._id}))
+  throw new HttpError(409,'This representative already has an office assignment',null,'ALREADY_ASSIGNED');
+ try{
+  const office=await Office.create({_id:await nextId('office'),name:officeName,userId:user._id,kitchenId,active:true});
+  return viewOffice(office,user);
+ }catch(err){
+  if(err.code===11000)
+   throw new HttpError(409,'This office name or representative is already assigned. Review the registered offices.',null,'CONFLICT');
+  throw err;
+ }
 }
 export async function saveOffice(input,id){
  if(!KITCHEN_IDS.includes(input.kitchenId))throw new HttpError(400,'Invalid kitchen',null,'INVALID_INPUT');

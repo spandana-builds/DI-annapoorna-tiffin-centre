@@ -4,7 +4,7 @@ import {requireAuth,requireAdmin} from '../middleware/auth.js';
 import {validateBody} from '../middleware/validate.js';
 import {asyncHandler} from '../middleware/asyncHandler.js';
 import {parseId} from '../lib/parseId.js';
-import {getMyOffice,submitOfficeOrder,listOffices,saveOffice,listKitchens,kitchenReport,validateReportDate} from '../services/officeService.js';
+import {getMyOffice,submitOfficeOrder,listOffices,saveOffice,approveOfficeRegistration,listKitchens,kitchenReport,validateReportDate} from '../services/officeService.js';
 import {evaluateOrderWindow} from '../lib/cutoff.js';
 import {User} from '../db/models.js';
 import {Office,KITCHEN_IDS} from '../db/officeModels.js';
@@ -57,6 +57,13 @@ officeAdminRouter.get('/pending-representatives',asyncHandler(async(_req,res)=>{
  }))});
 }));
 
+// Approving a request uses the saved office name and representative email.
+// The manager only selects the kitchen; registration details are not retyped.
+const officeApprovalSchema=z.object({kitchenId:z.enum(['kitchen-1','kitchen-2'])}).strict();
+officeAdminRouter.post('/pending-representatives/:id/approve',validateBody(officeApprovalSchema),asyncHandler(async(req,res)=>{
+ const userId=parseId(req.params.id,'representative id');
+ res.status(201).json({office:await approveOfficeRegistration(userId,req.body.kitchenId)});
+}));
 officeAdminRouter.post('/offices',validateBody(officeSchema),asyncHandler(async(req,res)=>{
  res.status(201).json({office:await saveOffice(req.body)});
 }));

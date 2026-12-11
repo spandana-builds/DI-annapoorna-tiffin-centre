@@ -106,15 +106,23 @@ describe('office name registration and manager approval', () => {
     expect(pending.body.representatives).toEqual(expect.arrayContaining([
       expect.objectContaining({email:credentials.email,officeName:'Hebbal IT Office'})
     ]));
-    const approved=await request(app).post('/api/admin/offices')
-      .set(bearer(admin.body.token))
-      .send({name:'Hebbal IT Office',customerEmail:credentials.email,kitchenId:'kitchen-1'});
+    const blockedApproval=await request(app).post('/api/admin/pending-representatives/'+response.body.user.id+'/approve')
+      .set(bearer(response.body.token)).send({kitchenId:'kitchen-1'});
+    expect(blockedApproval.status).toBe(403);
+    const invalidApproval=await request(app).post('/api/admin/pending-representatives/'+response.body.user.id+'/approve')
+      .set(bearer(admin.body.token)).send({kitchenId:'kitchen-3'});
+    expect(invalidApproval.status).toBe(400);
+    const approved=await request(app).post('/api/admin/pending-representatives/'+response.body.user.id+'/approve')
+      .set(bearer(admin.body.token)).send({kitchenId:'kitchen-2'});
     expect(approved.status).toBe(201);
     const after=await request(app).get('/api/admin/pending-representatives')
       .set(bearer(admin.body.token));
     expect(after.body.representatives.find(person=>person.email===credentials.email)).toBeUndefined();
     const office=await request(app).get('/api/offices/my').set(bearer(response.body.token));
-    expect(office.body.office).toMatchObject({name:'Hebbal IT Office',kitchenId:'kitchen-1'});
+    expect(office.body.office).toMatchObject({name:'Hebbal IT Office',kitchenId:'kitchen-2'});
+    const twice=await request(app).post('/api/admin/pending-representatives/'+response.body.user.id+'/approve')
+      .set(bearer(admin.body.token)).send({kitchenId:'kitchen-1'});
+    expect(twice.status).toBe(409);
   });
 });
 
