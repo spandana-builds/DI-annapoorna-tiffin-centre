@@ -1,6 +1,7 @@
+import mongoose from 'mongoose';
 import {evaluateOrderWindow} from '../lib/cutoff.js';
 import {HttpError} from '../lib/errors.js';
-import {Office,OfficeOrder,Kitchen,KITCHEN_IDS} from '../db/officeModels.js';
+import {Office,OfficeOrder,Kitchen,KITCHEN_IDS,DailyCapacityLock} from '../db/officeModels.js';
 import {User,nextId} from '../db/models.js';
 
 function viewOffice(o,u){return {id:o._id,name:o.name,customerEmail:u?.email||null,kitchenId:o.kitchenId,active:o.active};}
@@ -11,36 +12,73 @@ async function assignedOffice(userId){
  if(!office)throw new HttpError(403,'No office is assigned to this account. Ask an admin to assign an office.',null,'OFFICE_REQUIRED');
  return office;
 }
+export const DAILY_BOX_CAPACITY=250;
+
+// Use actual confirmed orders rather than a separately-maintained total so
+// previously seeded and legacy orders count toward the same capacity.
+async function confirmedBoxes(date,session){
+ const orders=OfficeOrder.find({serviceDate:date,status:{$ne:'cancelled'}});
+ if(session)orders.session(session);
+ const records=await orders.select('boxes').lean();
+ return records.reduce((sum,o)=>sum+o.boxes,0);
+}
 export async function getMyOffice(userId,now,config){
  const office=await Office.findOne({userId,active:true}).lean();
  const window=ordering(now,config);
- const currentOrder=office?await OfficeOrder.findOne({officeId:office._id,serviceDate:window.businessDate}).lean():null;
+ const [currentOrder,total]=await Promise.all([
+  office?OfficeOrder.findOne({officeId:office._id,serviceDate:window.businessDate}).lean():null,
+  confirmedBoxes(window.businessDate)
+ ]);
  return {office:office?{id:office._id,name:office.name,kitchenId:office.kitchenId}:null,
-   currentOrder:currentOrder?viewOrder(currentOrder):null,window};
+  currentOrder:currentOrder?viewOrder(currentOrder):null,window,
+  capacity:{limit:DAILY_BOX_CAPACITY,confirmed:total,available:Math.max(0,DAILY_BOX_CAPACITY-total)}};
 }
 export async function submitOfficeOrder(userId,input,now,config){
  const office=await assignedOffice(userId);
- let window=ordering(now,config);
- if(!window.open)throw new HttpError(422,window.message,{nextAvailableDate:window.nextAvailableDate,cutoff:window.cutoff},'ORDERING_CLOSED');
- const serviceDate=window.orderingForDate;
- const current=await OfficeOrder.findOne({officeId:office._id,serviceDate}).lean();
- window=ordering(now,config);
- if(!window.open||window.businessDate!==serviceDate)throw new HttpError(422,window.message,{nextAvailableDate:window.nextAvailableDate,cutoff:window.cutoff},'ORDERING_CLOSED');
- const attributes={userId,vegCount:input.vegCount,nonVegCount:input.nonVegCount,boxes:input.vegCount+input.nonVegCount,notes:input.notes??'',status:'confirmed',placedAt:now()};
+ const firstWindow=ordering(now,config);
+ if(!firstWindow.open)throw new HttpError(422,firstWindow.message,{nextAvailableDate:firstWindow.nextAvailableDate,cutoff:firstWindow.cutoff},'ORDERING_CLOSED');
+ const serviceDate=firstWindow.orderingForDate;
+ const requested=input.vegCount+input.nonVegCount;
+ const session=await mongoose.startSession();
+ let saved;
  try{
+  // A single write-locked document per service date makes concurrent checks
+  // conflict and retry rather than allowing two requests to book the last slots.
+  await session.withTransaction(async()=>{
+   const window=ordering(now,config);
+   if(!window.open||window.businessDate!==serviceDate)
+    throw new HttpError(422,window.message,{nextAvailableDate:window.nextAvailableDate,cutoff:window.cutoff},'ORDERING_CLOSED');
+   await DailyCapacityLock.findOneAndUpdate(
+    {_id:serviceDate},{$inc:{revision:1}},
+    {upsert:true,new:true,session,runValidators:true}
+   );
+   const current=await OfficeOrder.findOne({officeId:office._id,serviceDate}).session(session).lean();
+   const total=await confirmedBoxes(serviceDate,session);
+   const previous=current&&current.status!=='cancelled'?current.boxes:0;
+   const available=Math.max(0,DAILY_BOX_CAPACITY-total+previous);
+   if(total-previous+requested>DAILY_BOX_CAPACITY)
+    throw new HttpError(409,`Only ${available} lunch boxes are available for today. Reduce your order quantity or contact the manager.`,
+     {limit:DAILY_BOX_CAPACITY,confirmed:total,available,requested},'CAPACITY_EXCEEDED');
+   const attributes={userId,vegCount:input.vegCount,nonVegCount:input.nonVegCount,boxes:requested,
+    notes:input.notes??'',status:'confirmed',placedAt:now()};
    const value=await OfficeOrder.findOneAndUpdate(
-     {officeId:office._id,serviceDate},
-     {$set:attributes,$setOnInsert:{_id:await nextId('officeOrder'),officeId:office._id,serviceDate,kitchenId:office.kitchenId}},
-     {upsert:true,new:true,runValidators:true}
+    {officeId:office._id,serviceDate},
+    {$set:attributes,$setOnInsert:{_id:await nextId('officeOrder',session),officeId:office._id,serviceDate,kitchenId:office.kitchenId}},
+    {upsert:true,new:true,runValidators:true,session}
    ).lean();
-   // A repeated submission replaces the day's count; it never adds a second record.
-   // Existing orders retain their kitchen allocation even after office reassignment.
-   window=ordering(now,config);
-   return {order:viewOrder(value),window,updated:Boolean(current)};
+   // Never accept an order that completes after the 10:00 AM IST cutoff.
+   const finalWindow=ordering(now,config);
+   if(!finalWindow.open||finalWindow.businessDate!==serviceDate)
+    throw new HttpError(422,finalWindow.message,{nextAvailableDate:finalWindow.nextAvailableDate,cutoff:finalWindow.cutoff},'ORDERING_CLOSED');
+   saved={order:viewOrder(value),window:finalWindow,updated:Boolean(current)};
+  });
+  return saved;
  }catch(err){
-   if(err.code===11000)throw new HttpError(409,'Order was updated concurrently; reload and retry',null,'CONFLICT');
-   throw err;
- }
+  if(err instanceof HttpError)throw err;
+  if(err.code===11000||err.hasErrorLabel?.('TransientTransactionError'))
+   throw new HttpError(409,'Orders are being updated concurrently. Please try again.',null,'CONFLICT');
+  throw err;
+ }finally{await session.endSession();}
 }
 export async function listOffices(){
  const offices=await Office.find().sort({name:1}).lean();

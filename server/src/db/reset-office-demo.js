@@ -7,7 +7,7 @@ import mongoose from 'mongoose';
 import {getConfig} from '../config.js';
 import {connectDb,disconnectDb} from './connection.js';
 import {Counter,User} from './models.js';
-import {Office,OfficeOrder,Kitchen,ensureKitchens} from './officeModels.js';
+import {Office,OfficeOrder,Kitchen,DailyCapacityLock,ensureKitchens} from './officeModels.js';
 import {seedOfficeDemo} from './seed-office-demo.js';
 import {validateReportDate} from '../services/officeService.js';
 
@@ -49,7 +49,7 @@ export async function resetDemoDatabase(config,{date,password,confirmDatabase,al
  await fs.writeFile(path.join(folder,'manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx',mode:0o600});
  // Only after ALL backups succeeded, reset the dedicated demo DB.
  for(const name of collections)await db.dropCollection(name);
- const models=[Counter,User,Kitchen,Office,OfficeOrder];
+ const models=[Counter,User,Kitchen,Office,OfficeOrder,DailyCapacityLock];
  for(const model of models){await model.createCollection();await model.syncIndexes();}
  await ensureKitchens();
  const seeded=await seedOfficeDemo(config,{date,password});

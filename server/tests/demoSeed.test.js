@@ -35,14 +35,16 @@ describe('safe seeded office demo and synchronized production reporting',()=>{
   expect(manager.status).toBe(200);expect(manager.body.user.role).toBe('admin');
   expect(office.status).toBe(200);
   expect(kitchen.status).toBe(200);expect(kitchen.body.user.kitchenId).toBe('kitchen-1');
-  const updated=await request(app).post('/api/offices/order').set(bearer(office.body.token)).send({vegCount:45,nonVegCount:20});
+  const rejected=await request(app).post('/api/offices/order').set(bearer(office.body.token)).send({vegCount:45,nonVegCount:20});
+  expect(rejected.status).toBe(409);expect(rejected.body.error.code).toBe('CAPACITY_EXCEEDED');
+  const updated=await request(app).post('/api/offices/order').set(bearer(office.body.token)).send({vegCount:35,nonVegCount:20});
   expect(updated.status).toBe(200);expect(updated.body.updated).toBe(true);
   const dashboard=await request(app).get('/api/admin/kitchen-counts?date=2026-12-10').set(bearer(manager.body.token));
   expect(dashboard.status).toBe(200);
-  expect(dashboard.body.report).toMatchObject({totalVeg:198,totalNonVeg:57,totalBoxes:255,totalOffices:6});
+  expect(dashboard.body.report).toMatchObject({totalVeg:188,totalNonVeg:57,totalBoxes:245,totalOffices:6});
   const prep=await request(app).get('/api/kitchen/production?date=2026-12-10').set(bearer(kitchen.body.token));
   expect(prep.status).toBe(200);
-  expect(prep.body.kitchen).toMatchObject({vegCount:108,nonVegCount:32,boxes:140,offices:3});
+  expect(prep.body.kitchen).toMatchObject({vegCount:98,nonVegCount:32,boxes:130,offices:3});
   expect(await OfficeOrder.countDocuments({serviceDate:'2026-12-10'})).toBe(6);
  });
  it('rejects enabling demo account creation in production configuration',async()=>{

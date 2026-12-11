@@ -5,6 +5,7 @@ const optionalPhone=z.preprocess(
 );
 export const registerSchema=z.object({
  name:z.string().trim().min(2).max(100),
+ officeName:z.string().trim().min(2).max(120),
  email:z.string().trim().email().max(255).transform(v=>v.toLowerCase()),
  password:z.string().min(8).max(72),
  phone:optionalPhone

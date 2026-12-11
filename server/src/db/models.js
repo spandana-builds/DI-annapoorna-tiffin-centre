@@ -11,6 +11,8 @@ export const User=model('User',new Schema({
  email:{type:String,required:true,unique:true,lowercase:true},
  passwordHash:{type:String,required:true},
  phone:{type:String,default:null},
+ // Office name provided during signup; manager approves the actual assignment.
+ officeName:{type:String,trim:true,maxlength:120,default:null},
  // 'customer' is the legacy database value for an office representative.
  role:{type:String,enum:['customer','admin','kitchen'],default:'customer'},
  kitchenId:{type:String,enum:['kitchen-1','kitchen-2'],default:undefined}

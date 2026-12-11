@@ -23,7 +23,7 @@ export default function App(){
   try{
    const result=await api('/auth/'+(showRegister?'register':'login'),{method:'POST',body});
    setSession(result);setPage(result.user.role==='admin'?'admin':result.user.role==='kitchen'?'kitchen':'office');
-   if(showRegister)setNotice('Account created. The manager must link your email to an office before you can order.');
+   if(showRegister)setNotice('Account created with your office name. The manager will review it and assign a kitchen before you can order.');
   }catch(err){setError(err.message)}finally{setBusy(false)}
  }
  function signOut(){setSession(null);setShowRegister(false);navigate('home')}
@@ -63,9 +63,9 @@ export default function App(){
    {!token&&page==='account'&&<section className="panel office-auth">
     <span className="dash-eyebrow">OFFICE LUNCH-BOX SERVICE</span>
     <h1>{showRegister?'Create representative account':'Sign in'}</h1>
-    <p>{showRegister?'Register your office contact account, then ask the manager to assign it to your office.':'Office representatives, managers, and assigned kitchen staff use the same secure sign-in.'}</p>
+    <p>{showRegister?'Enter your office name and contact details. The manager will review the registration and assign a kitchen.':'Office representatives, managers, and assigned kitchen staff use the same secure sign-in.'}</p>
     <form onSubmit={handleAuth}>
-     {showRegister&&<><label>Representative name<input name="name" required minLength={2} maxLength={100}/></label><label>Phone (optional)<input name="phone" type="tel" pattern="[0-9]{10,15}"/></label></>}
+     {showRegister&&<><label>Representative name<input name="name" required minLength={2} maxLength={100}/></label><label>Office name<input name="officeName" required minLength={2} maxLength={120} autoComplete="organization" placeholder="e.g. Hebbal Software Office"/></label><label>Phone (optional)<input name="phone" type="tel" pattern="[0-9]{10,15}"/></label></>}
      <label>Email<input name="email" type="email" required autoComplete="email"/></label>
      <label>Password<input name="password" type="password" required minLength={showRegister?8:1} maxLength={72} autoComplete={showRegister?'new-password':'current-password'}/></label>
      <button disabled={busy} type="submit">{busy?'Please wait…':showRegister?'Create representative account':'Sign in'}</button>

@@ -505,3 +505,14 @@ body{background:linear-gradient(170deg,#fcfaf5 5%,#f7f7f0 66%,#fcfaf6)}
 .site-header .brand{letter-spacing:-.35px}
 .site-header .brand small{margin-left:0;letter-spacing:2px}
 .hero-image-note{gap:0;padding:13px 18px}
+
+/* New office signups: keep manager approval separate from public registration. */
+.manager-pending-offices{padding:17px 19px;margin:16px 0;border:1px solid #dae8db;border-radius:13px;background:#f7faf5}
+.manager-pending-offices h3{font-size:18px;color:#214b35;margin:0 0 5px}
+.manager-pending-list{display:grid;gap:0;margin-top:10px}
+.manager-pending-list article{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #e0e9df}
+.manager-pending-list strong,.manager-pending-list small{display:block}
+.manager-pending-list strong{color:#25583b;font-size:13px}
+.manager-pending-list small{font-size:11px;color:#687d6e;margin-top:3px}
+.manager-pending-list button{font-size:11px}
+.manager-pending-empty{font-size:12px;color:#768679;margin:11px 0 0}

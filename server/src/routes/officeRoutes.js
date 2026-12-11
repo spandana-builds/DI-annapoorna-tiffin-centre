@@ -46,6 +46,17 @@ kitchenStaffRouter.get('/production',asyncHandler(async(req,res)=>{
 export const officeAdminRouter=Router();
 officeAdminRouter.use(requireAuth,requireAdmin);
 officeAdminRouter.get('/offices',asyncHandler(async(_req,res)=>res.json({offices:await listOffices()})));
+officeAdminRouter.get('/pending-representatives',asyncHandler(async(_req,res)=>{
+ const [representatives,assigned]=await Promise.all([
+  User.find({role:'customer'}).select('_id name email officeName createdAt').sort({createdAt:-1}).lean(),
+  Office.find().select('userId').lean()
+ ]);
+ const assignedIds=new Set(assigned.map(office=>office.userId));
+ res.json({representatives:representatives.filter(user=>!assignedIds.has(user._id)).map(user=>({
+  id:user._id,name:user.name,email:user.email,officeName:user.officeName||null,createdAt:user.createdAt
+ }))});
+}));
+
 officeAdminRouter.post('/offices',validateBody(officeSchema),asyncHandler(async(req,res)=>{
  res.status(201).json({office:await saveOffice(req.body)});
 }));

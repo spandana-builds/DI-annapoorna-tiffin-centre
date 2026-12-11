@@ -55,6 +55,7 @@ describe('customer registration and login', () => {
 
     const duplicate = await request(app).post('/api/auth/register').send({
       name: 'Meera Rao',
+      officeName: 'Mysuru Sample Office',
       email: 'meera@example.com',
       password: 'Customer@123',
     });
@@ -84,6 +85,36 @@ describe('customer registration and login', () => {
 
     const missing = await request(app).get('/api/auth/me');
     expect(missing.status).toBe(401);
+  });
+});
+
+describe('office name registration and manager approval', () => {
+  it('stores office name for manager review without automatically granting kitchen access', async () => {
+    const {response,credentials}=await registerCustomer(app,{officeName:'  Hebbal IT Office  '});
+    expect(response.status).toBe(201);
+    expect(response.body.user.officeName).toBe('Hebbal IT Office');
+    const denied=await request(app).post('/api/offices/order')
+      .set(bearer(response.body.token)).send({vegCount:2,nonVegCount:0});
+    expect(denied.status).toBe(403);
+    const anonymous=await request(app).get('/api/admin/pending-representatives');
+    expect(anonymous.status).toBe(401);
+    const admin=await request(app).post('/api/auth/login')
+      .send({email:'admin@annapoorna.local',password:'Admin@12345'});
+    const pending=await request(app).get('/api/admin/pending-representatives')
+      .set(bearer(admin.body.token));
+    expect(pending.status).toBe(200);
+    expect(pending.body.representatives).toEqual(expect.arrayContaining([
+      expect.objectContaining({email:credentials.email,officeName:'Hebbal IT Office'})
+    ]));
+    const approved=await request(app).post('/api/admin/offices')
+      .set(bearer(admin.body.token))
+      .send({name:'Hebbal IT Office',customerEmail:credentials.email,kitchenId:'kitchen-1'});
+    expect(approved.status).toBe(201);
+    const after=await request(app).get('/api/admin/pending-representatives')
+      .set(bearer(admin.body.token));
+    expect(after.body.representatives.find(person=>person.email===credentials.email)).toBeUndefined();
+    const office=await request(app).get('/api/offices/my').set(bearer(response.body.token));
+    expect(office.body.office).toMatchObject({name:'Hebbal IT Office',kitchenId:'kitchen-1'});
   });
 });
 

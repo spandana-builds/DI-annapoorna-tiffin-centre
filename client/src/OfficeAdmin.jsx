@@ -10,7 +10,7 @@ export default function OfficeAdmin({token}){
  const [tab,setTab]=useState('overview');
  const [showHandoff,setShowHandoff]=useState(false);
  const [showExample,setShowExample]=useState(false);
- const [staff,setStaff]=useState([]),[staffEmail,setStaffEmail]=useState(''),[staffKitchen,setStaffKitchen]=useState('kitchen-1'),[offices,setOffices]=useState([]),[kitchens,setKitchens]=useState([]),[report,setReport]=useState(null),[date,setDate]=useState(''),[autoRefresh,setAutoRefresh]=useState(true),[lastSynced,setLastSynced]=useState(null),[form,setForm]=useState(blank),[edit,setEdit]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+ const [pendingRepresentatives,setPendingRepresentatives]=useState([]),[staff,setStaff]=useState([]),[staffEmail,setStaffEmail]=useState(''),[staffKitchen,setStaffKitchen]=useState('kitchen-1'),[offices,setOffices]=useState([]),[kitchens,setKitchens]=useState([]),[report,setReport]=useState(null),[date,setDate]=useState(''),[autoRefresh,setAutoRefresh]=useState(true),[lastSynced,setLastSynced]=useState(null),[form,setForm]=useState(blank),[edit,setEdit]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const activeOffices=offices.filter(o=>o.active).length;
  const pendingOffices=Math.max(0,activeOffices-(report?.totalOffices||0));
  const loadReport=useCallback(async()=>{
@@ -18,8 +18,8 @@ export default function OfficeAdmin({token}){
   setReport(r.report);setLastSynced(new Date());
  },[token,date]);
  const load=useCallback(async()=>{
-  const [o,k,team]=await Promise.all([api('/admin/offices',{token}),api('/admin/kitchens',{token}),api('/admin/kitchen-staff',{token})]);
-  setOffices(o.offices);setKitchens(k.kitchens);setStaff(team.staff);
+  const [o,k,team,pending]=await Promise.all([api('/admin/offices',{token}),api('/admin/kitchens',{token}),api('/admin/kitchen-staff',{token}),api('/admin/pending-representatives',{token})]);
+  setOffices(o.offices);setKitchens(k.kitchens);setStaff(team.staff);setPendingRepresentatives(pending.representatives);
   await loadReport();
  },[token,loadReport]);
  useEffect(()=>{load().catch(e=>setError(e.message))},[load]);
@@ -80,9 +80,9 @@ export default function OfficeAdmin({token}){
     <section className="manager-briefing" aria-label="Today's confirmed lunch production">
      <div className="manager-briefing-lead">
       <span className="dash-eyebrow">CONFIRMED PRODUCTION</span>
-      <strong>{report.totalBoxes}<small> boxes</small></strong>
+      <strong>{report.totalBoxes}<small> / 250 boxes</small></strong>
       <div className="manager-briefing-progress" role="progressbar" aria-label="Daily orders relative to 250 typical boxes" aria-valuemin={0} aria-valuemax={250} aria-valuenow={Math.min(report.totalBoxes,250)}><div style={{width:Math.min(100,report.totalBoxes/250*100)+'%'}}/></div>
-      <p>{Math.round(report.totalBoxes/250*100)}% of the usual 250-box day <span>· Not an order cap</span></p>
+      <p>{Math.round(report.totalBoxes/250*100)}% of the 250-box daily capacity <span>· Both kitchens combined</span></p>
      </div>
      <div className="manager-briefing-metrics">
       <div><span>Vegetarian</span><strong>{report.totalVeg}</strong><small>lunch boxes</small></div>
@@ -91,7 +91,7 @@ export default function OfficeAdmin({token}){
      </div>
     </section>
     {(report.totalBoxes>250||report.totalUnclassified>0||pendingOffices>0)&&<div className="manager-alerts">
-     {report.totalBoxes>250&&<p className="office-capacity-note" role="status">Orders are {report.totalBoxes-250} boxes above the usual daily volume. Verify kitchen capacity.</p>}
+     {report.totalBoxes>250&&<p className="office-capacity-note" role="status">Existing records exceed the 250-box capacity by {report.totalBoxes-250}. No further increases can be accepted.</p>}
      {report.totalUnclassified>0&&<p className="office-legacy-notice" role="status">{report.totalUnclassified} boxes need a veg/non-veg classification.</p>}
      {pendingOffices>0&&<div className="manager-followup"><span><strong>{pendingOffices} {pendingOffices===1?'office':'offices'} awaiting orders</strong><small>Check which offices have not submitted.</small></span><button type="button" className="plain" onClick={()=>setTab('orders')}>Review orders</button></div>}
     </div>}
@@ -133,6 +133,10 @@ export default function OfficeAdmin({token}){
   </div>}
   {tab==='offices'&&<div className="manager-management">
    <div className="manager-section-head"><div><span className="dash-eyebrow">OFFICE DIRECTORY</span><h2>Office assignments</h2><p>Manage registered offices and their kitchen destinations.</p></div></div>
+   <section className="manager-pending-offices" aria-labelledby="pending-offices-title">
+    <div className="manager-section-head"><div><h3 id="pending-offices-title">New office registrations <span className="manager-count">{pendingRepresentatives.length}</span></h3><p>Review the office name supplied during signup. Choose a kitchen to activate ordering.</p></div></div>
+    {pendingRepresentatives.length?<div className="manager-pending-list">{pendingRepresentatives.map(person=><article key={person.id}><div><strong>{person.officeName||'Office name not supplied'}</strong><small>{person.name} · {person.email}</small></div><button type="button" className="plain" onClick={()=>{setEdit(null);setForm({name:person.officeName||'',customerEmail:person.email,kitchenId:'kitchen-1',active:true})}}>Assign kitchen</button></article>)}</div>:<p className="manager-pending-empty">No representatives awaiting office assignment.</p>}
+   </section>
    <div className="office-admin-grid">
     <section className="office-editor"><h3>{edit?'Edit office':'Add an office'}</h3><p>Link a registered office representative to one kitchen.</p>
      <form onSubmit={save}><label>Office name<input required minLength={2} maxLength={120} value={form.name} onChange={e=>setForm(v=>({...v,name:e.target.value}))}/></label>

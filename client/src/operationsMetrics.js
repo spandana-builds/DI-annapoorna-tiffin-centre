@@ -1,4 +1,4 @@
-// Client-brief planning assumptions, not measured operational savings.
+// Client-brief loss assumptions are illustrative; 250 is now an enforced daily capacity.
 export const DAILY_REFERENCE_BOXES=250;
 export const ERROR_INTERVAL_DAYS=20;
 export const BOXES_AFFECTED_PER_ERROR=15;

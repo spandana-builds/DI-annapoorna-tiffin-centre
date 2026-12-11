@@ -23,7 +23,7 @@ test('manager retains production controls while hiding secondary details by defa
   assert.ok(manager.includes(key),key+' is preserved');
  assert.match(manager,/useState\(false\)/);
  assert.match(manager,/Show office breakdown/);
- assert.match(manager,/Not an order cap/);
+ assert.match(manager,/250-box daily capacity/);
 });
 
 test('detailed kitchen handoff is moved out of the quick overview',async()=>{

@@ -117,4 +117,72 @@ describe('office daily box orders',()=>{
   expect(await OfficeOrder.countDocuments()).toBe(1);
  });
 
+ it('enforces exactly 250 boxes across both kitchens and rejects a whole oversized order',async()=>{
+  const app=appAt(BEFORE_CUTOFF);
+  const one=await setup(app,'Capacity Office 1','kitchen-1');
+  const two=await setup(app,'Capacity Office 2','kitchen-2');
+  const three=await setup(app,'Capacity Office 3','kitchen-2');
+  expect((await request(app).post('/api/offices/order').set(one.user).send({vegCount:120,nonVegCount:10})).status).toBe(200);
+  expect((await request(app).post('/api/offices/order').set(two.user).send({vegCount:90,nonVegCount:30})).status).toBe(200);
+  const full=await request(app).post('/api/offices/order').set(three.user).send({vegCount:1,nonVegCount:0});
+  expect(full.status).toBe(409);
+  expect(full.body.error).toMatchObject({code:'CAPACITY_EXCEEDED',details:{limit:250,confirmed:250,available:0,requested:1}});
+  const counts=(await request(app).get('/api/admin/kitchen-counts').set(one.admin)).body.report;
+  expect(counts).toMatchObject({totalBoxes:250,totalOffices:2});
+  expect(counts.kitchens.map(k=>k.boxes)).toEqual([130,120]);
+  const me=await request(app).get('/api/offices/my').set(three.user);
+  expect(me.body.capacity).toEqual({limit:250,confirmed:250,available:0});
+  expect(await OfficeOrder.countDocuments()).toBe(2);
+ });
+ it('allows editing an existing order inside 250 and releases slots to other offices',async()=>{
+  const app=appAt(BEFORE_CUTOFF);
+  const first=await setup(app,'Edit Capacity A','kitchen-1');
+  const second=await setup(app,'Edit Capacity B','kitchen-2');
+  const third=await setup(app,'Edit Capacity C','kitchen-2');
+  await request(app).post('/api/offices/order').set(first.user).send({vegCount:100,nonVegCount:50});
+  await request(app).post('/api/offices/order').set(second.user).send({vegCount:90,nonVegCount:10});
+  const excessive=await request(app).post('/api/offices/order').set(first.user).send({vegCount:110,nonVegCount:50});
+  expect(excessive.status).toBe(409);
+  expect(excessive.body.error.details.available).toBe(150);
+  const before=(await request(app).get('/api/admin/kitchen-counts').set(first.admin)).body.report;
+  expect(before.totalBoxes).toBe(250);
+  const reduced=await request(app).post('/api/offices/order').set(first.user).send({vegCount:90,nonVegCount:40});
+  expect(reduced.status).toBe(200);expect(reduced.body.updated).toBe(true);
+  const thirdAccepted=await request(app).post('/api/offices/order').set(third.user).send({vegCount:12,nonVegCount:8});
+  expect(thirdAccepted.status).toBe(200);
+  const after=(await request(app).get('/api/admin/kitchen-counts').set(first.admin)).body.report;
+  expect(after).toMatchObject({totalBoxes:250,totalOffices:3,totalVeg:192,totalNonVeg:58});
+  const editMe=await request(app).get('/api/offices/my').set(first.user);
+  expect(editMe.body.capacity).toEqual({limit:250,confirmed:250,available:0});
+  expect(await OfficeOrder.countDocuments()).toBe(3);
+ });
+ it('never overbooks when two offices simultaneously request the last remaining boxes',async()=>{
+  const app=appAt(BEFORE_CUTOFF);
+  const first=await setup(app,'Concurrent Office A','kitchen-1');
+  const second=await setup(app,'Concurrent Office B','kitchen-2');
+  const third=await setup(app,'Concurrent Office C','kitchen-2');
+  expect((await request(app).post('/api/offices/order').set(first.user).send({vegCount:230,nonVegCount:0})).status).toBe(200);
+  const results=await Promise.all([
+   request(app).post('/api/offices/order').set(second.user).send({vegCount:15,nonVegCount:0}),
+   request(app).post('/api/offices/order').set(third.user).send({vegCount:15,nonVegCount:0})
+  ]);
+  expect(results.map(r=>r.status).sort()).toEqual([200,409]);
+  const counts=(await request(app).get('/api/admin/kitchen-counts').set(first.admin)).body.report;
+  expect(counts).toMatchObject({totalBoxes:245,totalOffices:2});
+  expect(await OfficeOrder.countDocuments()).toBe(2);
+ });
+ it('includes older unclassified records in available capacity',async()=>{
+  const app=appAt(BEFORE_CUTOFF);
+  const first=await setup(app,'Historic Orders A','kitchen-1');
+  const second=await setup(app,'Historic Orders B','kitchen-2');
+  await OfficeOrder.create({_id:await nextId('officeOrder'),officeId:first.office.id,userId:1,kitchenId:'kitchen-1',
+   serviceDate:'2026-12-10',boxes:245,status:'confirmed',placedAt:new Date(BEFORE_CUTOFF)});
+  const invalid=await request(app).post('/api/offices/order').set(second.user).send({vegCount:0,nonVegCount:6});
+  expect(invalid.status).toBe(409);
+  const valid=await request(app).post('/api/offices/order').set(second.user).send({vegCount:0,nonVegCount:5});
+  expect(valid.status).toBe(200);
+  const report=(await request(app).get('/api/admin/kitchen-counts').set(first.admin)).body.report;
+  expect(report).toMatchObject({totalBoxes:250,totalUnclassified:245,totalNonVeg:5});
+ });
+
 });

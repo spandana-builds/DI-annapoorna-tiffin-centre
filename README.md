@@ -9,16 +9,16 @@ A **small web application for office lunch boxes in Mysuru**, aligned with Digit
 | Late office orders treated inconsistently | Server evaluates every order against the configured 10:00 AM Asia/Kolkata cutoff. At 10:00 and later, submissions are rejected (HTTP 422). |
 | Manager manually counts WhatsApp messages | One saved order per office per service date; replacing the order before cutoff updates, rather than duplicates, the count. |
 | Manager phones both kitchens with totals | Manager dashboard and kitchen-specific read-only dashboards show confirmed veg/non-veg quantities and office breakdowns. |
-| 250 lunch boxes/day, occasional incorrect count | A 250-box planning reference, reports and downloadable CSV; 250 is **not** an enforced capacity limit. |
+| 250 boxes/day maximum across two kitchens | A **hard 250-box capacity limit** per service date, enforced atomically in MongoDB. The system rejects any order that would exceed 250 (HTTP 409). |
 | A wrong count affects ~15 boxes at ₹80 each | Illustrative cost exposure: 15 × ₹80 = ₹1,200 per error day. This is **not** measured savings. |
 
-The manager dashboard includes a **two-kitchen daily production plan**: it compares today's confirmed total against the client's usual **250 lunch boxes/day**, shows each kitchen's exact veg/non-veg and office counts and its percentage of confirmed production, and highlights orders above the reference volume. **250 is informational, not a hard order cap**, and the brief does not specify a 125-box-per-kitchen limit. Unit tests cover totals below, at, and above 250, and unequal kitchen splits.
+The manager dashboard shows the **combined capacity of 250 lunch boxes per service date** across Kitchen 1 and Kitchen 2. There is **no assumed 125-box limit per kitchen**. Orders that fit are accepted before 10:00 AM IST; an order that would exceed the total is rejected in full (HTTP 409, `CAPACITY_EXCEEDED` with available/confirmed/requested quantities). Edits replace the office's previous allocation, and decreasing a confirmed order frees capacity. A MongoDB transaction and per-day write lock serialize the check across simultaneous requests, including old orders recorded before this rule. This requires a MongoDB replica set (MongoDB Atlas is supported); standalone MongoDB servers do not support this multi-document transaction.
 
 There is **no retail food menu, breakfast dish management, shopping cart, individual food checkout, payment, sales analytics, or delivery-tracking workflow**. The business orders **veg/non-veg lunch-box quantities**, not specific à-la-carte dishes.
 
 ## User roles
 
-- **Office representative**: registers/signs in, is linked by the manager to one office and one kitchen, enters veg and non-veg box counts, and updates that day's order before 10:00 AM IST. The legacy database value for this role is `customer`, solely to preserve existing accounts.
+- **Office representative**: enters their **office name** during account registration (along with representative name, email, optional phone and password). The requested name is stored on their account and appears in the manager's **Offices → New office registrations** list. Only the manager can approve the registered name and assign Kitchen 1 or Kitchen 2. Representatives cannot place orders until assigned; after approval, they enter veg and non-veg quantities and may update the day's order before 10:00 AM IST. The legacy database value for this role is `customer`, solely to preserve existing accounts.
 - **Manager/Admin**: assigns offices to Kitchen 1 or Kitchen 2; assigns kitchen staff; sees the daily totals and a searchable company-wise table (office name/contact, kitchen, confirmed/pending/unclassified/inactive status, veg and non-veg boxes, total, last submission/update time, and kitchen notes). Filters show any kitchen or offices still awaiting orders. Copies each kitchen's production summary or exports CSV. Dashboard refreshes every 10 seconds and on tab refocus.
 
 The company table is derived from the registered office directory plus the **same confirmed MongoDB office-order report** used by kitchen production counts. A company without an accepted order appears as *Not ordered* with no quantities; it is never counted as zero accepted boxes or mistaken for a confirmed order. Retired/inactive offices are distinguished. Legacy boxes without a dietary split are marked *Needs classification*, and kitchen assignments for existing orders are taken from the saved order rather than a later directory reassignment.
@@ -43,7 +43,7 @@ A read-only example panel in the manager screen demonstrates this scenario witho
 
 - Frontend: React, Vite.
 - Backend: Node.js 22, Express, Zod, JWT and bcryptjs.
-- Database: MongoDB Atlas / Mongoose. `User`, `Office`, `OfficeOrder`, `Kitchen`, `Counter`.
+- Database: MongoDB Atlas / Mongoose. `User`, `Office`, `OfficeOrder`, `Kitchen`, `Counter`, `DailyCapacityLock`.
 - Testing: Vitest/Supertest with isolated in-memory MongoDB, Node frontend tests, GitHub Actions.
 
 Existing Atlas records for legacy retail menus, carts and purchases are deliberately **not deleted** by the refactor. Those features' **source files and HTTP endpoints are removed** from the running app; old collections may still remain in the database until separately backed up and cleaned up.
@@ -77,7 +77,7 @@ npm run build
 npm run verify --prefix server
 ```
 
-Key tests verify registration/login, office assignments, veg/non-veg box validation, 9:59:59 acceptance, exactly 10:00 rejection, after-cutoff rejection, one order per office per date, kitchen-specific totals, kitchen staff authorization, the full sample scenario, and the absence of obsolete retail endpoints.
+Key tests verify registration/login, office assignments, veg/non-veg box validation, 9:59:59 acceptance, exactly 10:00 rejection, after-cutoff rejection, the **250-box combined maximum (including simultaneous requests)**, updating orders and releasing capacity, one order per office per date, kitchen-specific totals, kitchen staff authorization, the full sample scenario, and the absence of obsolete retail endpoints.
 
 GitHub Actions workflow: `.github/workflows/backend.yml`. It runs tests, lint and build on pushes to `main` and `dev/backend-stabilization`. **GitHub Actions does not itself deploy the app.** The `render.yaml` configuration can trigger Render auto-deploy after checks pass when a connected service is set up; production deployment needs separate verification.
 

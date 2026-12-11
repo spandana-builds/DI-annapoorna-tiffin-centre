@@ -27,7 +27,13 @@ export const OfficeOrder=model('OfficeOrder',new Schema({
  placedAt:{type:Date,required:true}
 },{timestamps:true,versionKey:false}));
 OfficeOrder.schema.index({officeId:1,serviceDate:1},{unique:true});
-export const officeModels=[Kitchen,Office,OfficeOrder];
+// The per-date write lock serializes capacity checks across all API instances.
+// We still calculate confirmed totals from orders, including old database records.
+export const DailyCapacityLock=model('DailyCapacityLock',new Schema({
+ _id:{type:String,required:true},
+ revision:{type:Number,default:0,required:true}
+},{timestamps:true,versionKey:false}));
+export const officeModels=[Kitchen,Office,OfficeOrder,DailyCapacityLock];
 export async function ensureKitchens(){
   await Kitchen.bulkWrite(KITCHEN_IDS.map((id,i)=>({
    updateOne:{filter:{_id:id},update:{$setOnInsert:{name:'Kitchen '+(i+1),active:true}},upsert:true}
