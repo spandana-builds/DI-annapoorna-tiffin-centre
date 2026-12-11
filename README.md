@@ -112,3 +112,10 @@ The **Try the four sample orders** panel is read-only: it shows the supplied off
 
 ## Operational planning and kitchen CSV
 Admin → Offices includes a selected-date production report and **Download kitchen sheet (CSV)**, which contains office-level veg/non-veg counts plus individual kitchen totals. The file is generated from the authenticated report already loaded; downloading does not modify records. The overview uses the brief's **250 boxes per day** as a planning reference, *not* a hard cap. For a hypothetical wrong-count day, 15 boxes × ₹80 = ₹1,200 of possible waste; the brief estimates an error about once in 20 days. These are scenario assumptions, not verified savings. Orders above 250 are not rejected, but the dashboard signals that the production reference has been exceeded.
+
+## Veg and non-veg menu dishes
+Menu items carry a `dietaryType` of `veg`, `non-veg`, or `unspecified` for older unclassified custom items. The customer menu has All / Vegetarian / Non-vegetarian filters and badges. Admin → Menu has a dietary-type selector when adding or editing a dish.
+
+An idempotent menu initializer runs on backend startup, including when `SEED_ON_START=false`, and inserts six illustrative dishes if missing: Chicken Biryani, Egg Curry Meal, Chicken Curry Meal, Egg Fried Rice, Chicken 65, and Veg Lunch Box. It labels only the original 16 starter dishes vegetarian if not previously classified, and does not delete customer records, change existing dish prices, or affect historical orders. Existing custom dishes with unknown classifications remain labelled "Diet not set" until an admin reviews them. Initial dishes use generic placeholder illustrations that can be replaced by the admin with accurate photos. The office lunch-box veg/non-veg **quantity** workflow remains separate from menu/cart ordering.
+
+**Deployment:** These changes were committed to `spandana-builds/annapoorna-tiffin-centre` on `dev/backend-stabilization`. Previously shared Render/Vercel URLs deployed a different repo (`spandana-builds/DI-annapoorna-tiffin-centre`) on `main`; the live site will not update until those projects deploy the changed code.

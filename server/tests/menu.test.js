@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
+import {ensureDietaryMenu} from '../src/db/dietaryMenu.js';
+import {MenuItem} from '../src/db/models.js';
 import {
   OPEN_MORNING,
   appAt,
@@ -22,6 +24,28 @@ afterAll(closeDb);
 beforeEach(resetDatabase);
 
 describe('menu API', () => {
+  it('adds vegetarian and non-vegetarian recipes once without changing existing dishes',async()=>{
+    expect(await ensureDietaryMenu()).toBe(6);
+    expect(await ensureDietaryMenu()).toBe(0);
+    const response=await request(app).get('/api/menu');
+    expect(response.status).toBe(200);
+    expect(response.body.items.find(m=>m.name==='Chicken Biryani')).toMatchObject({dietaryType:'non-veg',price:'160.00'});
+    expect(response.body.items.find(m=>m.name==='Veg Lunch Box')).toMatchObject({dietaryType:'veg'});
+    expect(await MenuItem.countDocuments({name:'Chicken Biryani'})).toBe(1);
+  });
+  it('creates and updates classified menu dishes and rejects invalid types',async()=>{
+    const a=await loginAdmin(app),auth=bearer(a.body.token);
+    const body={name:'Egg Biryani',description:'Eggs with rice',price:125,imageUrl:'/food/meals.svg',category:'Rice',dietaryType:'non-veg'};
+    const created=await request(app).post('/api/admin/menu').set(auth).send(body);
+    expect(created.status).toBe(201);
+    expect(created.body.item.dietaryType).toBe('non-veg');
+    const updated=await request(app).put('/api/admin/menu/'+created.body.item.id).set(auth).send({...body,dietaryType:'veg'});
+    expect(updated.status).toBe(200);
+    expect(updated.body.item.dietaryType).toBe('veg');
+    const invalid=await request(app).post('/api/admin/menu').set(auth).send({...body,dietaryType:'unknown'});
+    expect(invalid.status).toBe(400);
+  });
+
   it('lists available items and hides unavailable ones', async () => {
     const response = await request(app).get('/api/menu');
     expect(response.status).toBe(200);

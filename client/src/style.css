@@ -833,3 +833,13 @@ footer strong,footer span,footer a {position:relative;z-index:1;}
 .office-capacity-note{background:#fff0d7;border-radius:9px;color:#80552f;padding:11px;font-size:12px;}
 @media(max-width:1050px){.office-planning-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:550px){.office-planning-grid{grid-template-columns:1fr 1fr;}.office-report-controls{width:100%;}.office-report-controls label,.admin-v2 .office-export{width:100%;}.office-planning{padding:14px;}}
+
+/* Dietary filters and clear dish classifications */
+.dietary-filter{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px auto 21px;}
+.dietary-filter button{border-radius:999px;padding:10px 17px;background:#f5f7f2;color:#38553f;border:1px solid #dce6d8;font-size:12px;font-weight:750;}
+.dietary-filter button.dietary-filter-active{background:#245b43;color:white;border-color:#245b43;}
+.dish-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.dietary-tag{font-size:10px;font-weight:800;border:1px solid;padding:4px 8px;border-radius:7px;white-space:nowrap;}
+.dietary-tag-veg{color:#2e804c;background:#ecf7ed;border-color:#afdcba;}
+.dietary-tag-non-veg{color:#a54c38;background:#fff1eb;border-color:#e9baa9;}
+.dietary-tag-unspecified{color:#746e55;background:#f7f4ec;border-color:#e4ddc8;}

@@ -49,6 +49,7 @@ export const menuSchema = z.object({
   price,
   imageUrl,
   category: z.string().trim().min(2).max(80),
+  dietaryType: z.enum(['veg','non-veg']).optional(),
   isAvailable: z.boolean().optional(),
 });
 

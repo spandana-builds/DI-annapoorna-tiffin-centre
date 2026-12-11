@@ -4,7 +4,7 @@ import OfficeAdmin from './OfficeAdmin.jsx';
 import {DonutChart,BarChart,chartColors} from './DashboardCharts.jsx';
 const statuses=['placed','confirmed','preparing','ready','delivered','cancelled'];
 const navItems=[['overview','▦','Overview','Sales & activity'],['menu','◫','Menu','Dishes & availability'],['orders','▤','Orders','Track fulfilment'],['offices','◈','Offices','Kitchens & offices']];
-const blank={name:'',description:'',price:'',category:'',imageUrl:'/food/placeholder.svg',isAvailable:true};
+const blank={name:'',description:'',price:'',category:'',dietaryType:'veg',imageUrl:'/food/placeholder.svg',isAvailable:true};
 const money=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(Number(v));
 export default function Admin({token}){
  const menuFormRef=useRef(null);
@@ -16,7 +16,7 @@ export default function Admin({token}){
  function field(key,value){setForm(f=>({...f,[key]:value}))}
  function start(item){
   setEdit(item?.id??null);
-  setForm(item?{name:item.name,description:item.description,price:item.price,category:item.category,imageUrl:item.imageUrl,isAvailable:item.isAvailable}:{...blank});
+  setForm(item?{name:item.name,description:item.description,price:item.price,category:item.category,dietaryType:item.dietaryType==='non-veg'?'non-veg':'veg',imageUrl:item.imageUrl,isAvailable:item.isAvailable}:{...blank});
   setError('');setNotice('');
   if(item){
     menuFormRef.current?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -69,14 +69,14 @@ export default function Admin({token}){
      <label className="admin-field-span">Dish name<input required minLength={2} maxLength={120} value={form.name} onChange={e=>field('name',e.target.value)} placeholder="e.g. Masala Dosa"/></label>
      <label className="admin-field-span">Description<textarea required minLength={4} maxLength={500} rows={3} value={form.description} onChange={e=>field('description',e.target.value)} placeholder="Describe the flavours and ingredients"/></label>
      <label>Category<input required minLength={2} maxLength={80} value={form.category} onChange={e=>field('category',e.target.value)} placeholder="e.g. Dosa"/></label>
-     <label>Price (INR)<input type="number" min=".01" max="10000" step=".01" required value={form.price} onChange={e=>field('price',e.target.value)} placeholder="80.00"/></label>
+     <label>Dietary type<select value={form.dietaryType} onChange={e=>field('dietaryType',e.target.value)}><option value="veg">Vegetarian</option><option value="non-veg">Non-vegetarian</option></select></label><label>Price (INR)<input type="number" min=".01" max="10000" step=".01" required value={form.price} onChange={e=>field('price',e.target.value)} placeholder="80.00"/></label>
      <label className="admin-field-span">Image URL or site path<input required minLength={1} maxLength={500} value={form.imageUrl} onChange={e=>field('imageUrl',e.target.value)} placeholder="https://example.com/dish.jpg"/></label>
     </div>
     <div className="admin-form-bottom"><label className="check"><input type="checkbox" checked={form.isAvailable} onChange={e=>field('isAvailable',e.target.checked)}/> Available to order</label><div className="admin-form-actions"><button disabled={busy}>{edit?'Save changes':'Add item'}</button><button type="button" className="plain" onClick={()=>start(null)}>{edit?'Cancel editing':'Clear form'}</button></div></div>
    </form></article>
   </section>
   <div className="admin-menu-list-heading"><div><span className="dash-eyebrow">YOUR CATALOGUE</span><h2>Menu items</h2></div><div className="admin-catalogue-tools"><label className="admin-search"><span aria-hidden="true">⌕</span><input type="search" value={menuSearch} onChange={e=>setMenuSearch(e.target.value)} placeholder="Search dishes..." aria-label="Search menu items"/></label><span>{filteredItems.length} / {items.length} dishes</span></div></div>
-  <div className="grid admin-menu-list">{filteredItems.map(i=><article key={i.id} className="admin-menu-item"><small>{i.category}</small><h3>{i.name}</h3><p>{money(i.price)} · <span className={i.isAvailable?'admin-item-available':'admin-item-unavailable'}>{i.isAvailable?'Available':'Unavailable'}</span></p><div className="line"><button type="button" disabled={busy} onClick={()=>start(i)}>Edit</button><button type="button" className={i.isAvailable?'admin-deactivate':'admin-activate'} disabled={busy} onClick={()=>toggleAvailable(i)}>{i.isAvailable?'Deactivate':'Activate'}</button></div></article>)}</div>
+  <div className="grid admin-menu-list">{filteredItems.map(i=><article key={i.id} className="admin-menu-item"><div className="dish-card-meta"><small>{i.category}</small><span className={'dietary-tag dietary-tag-'+(i.dietaryType||'unspecified')}>{i.dietaryType==='non-veg'?'Non-veg':i.dietaryType==='veg'?'Veg':'Diet not set'}</span></div><h3>{i.name}</h3><p>{money(i.price)} · <span className={i.isAvailable?'admin-item-available':'admin-item-unavailable'}>{i.isAvailable?'Available':'Unavailable'}</span></p><div className="line"><button type="button" disabled={busy} onClick={()=>start(i)}>Edit</button><button type="button" className={i.isAvailable?'admin-deactivate':'admin-activate'} disabled={busy} onClick={()=>toggleAvailable(i)}>{i.isAvailable?'Deactivate':'Activate'}</button></div></article>)}</div>
  {filteredItems.length===0&&<p className="admin-empty">No dishes match this search.</p>}
  </div>}
 
