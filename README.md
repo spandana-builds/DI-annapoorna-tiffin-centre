@@ -12,6 +12,8 @@ A **small web application for office lunch boxes in Mysuru**, aligned with Digit
 | 250 lunch boxes/day, occasional incorrect count | A 250-box planning reference, reports and downloadable CSV; 250 is **not** an enforced capacity limit. |
 | A wrong count affects ~15 boxes at ₹80 each | Illustrative cost exposure: 15 × ₹80 = ₹1,200 per error day. This is **not** measured savings. |
 
+The manager dashboard includes a **two-kitchen daily production plan**: it compares today's confirmed total against the client's usual **250 lunch boxes/day**, shows each kitchen's exact veg/non-veg and office counts and its percentage of confirmed production, and highlights orders above the reference volume. **250 is informational, not a hard order cap**, and the brief does not specify a 125-box-per-kitchen limit. Unit tests cover totals below, at, and above 250, and unequal kitchen splits.
+
 There is **no retail food menu, breakfast dish management, shopping cart, individual food checkout, payment, sales analytics, or delivery-tracking workflow**. The business orders **veg/non-veg lunch-box quantities**, not specific à-la-carte dishes.
 
 ## User roles
@@ -91,11 +93,38 @@ GitHub Actions workflow: `.github/workflows/backend.yml`. It runs tests, lint an
 
 Legacy retail `/api/menu`, `/api/cart`, `/api/orders` and retail `/api/admin/menu` routes are no longer mounted and return 404.
 
-## Safe sample data (development/staging only)
+## Fresh MongoDB demo data and safe reset
 
-`npm run seed:office-demo --prefix server` creates demo office, manager and kitchen staff accounts and the three accepted sample orders for the date in `DEMO_SERVICE_DATE`. Set `ALLOW_DEMO_SEED=true` and `DEMO_PASSWORD` in a **private non-production** `server/.env`; `NODE_ENV=production` blocks the seed. The script does not reset data or duplicate previously seeded orders and does not overwrite existing passwords.
+The **new demo dataset** matches the current office-only application: one manager, two kitchen-staff accounts, seven registered Mysuru office representatives and **six confirmed office lunch orders totalling 250 boxes** (193 veg + 57 non-veg). The seventh office (Law College) has no confirmed order because its example timestamp is 10:04 AM IST and would be rejected.
 
-Example identities: `manager@annapoorna.demo`, `hebbal.office@annapoorna.demo`, `saraswathipuram.bank@annapoorna.demo`, `lawcollege.office@annapoorna.demo`, `hospital.admin@annapoorna.demo`, `kitchen1@annapoorna.demo`, `kitchen2@annapoorna.demo`. Do not provision shared demo accounts on a public production app.
+| Assigned kitchen | Confirmed boxes | Veg | Non-veg |
+| --- | ---: | ---: | ---: |
+| Kitchen 1 | 135 | 103 | 32 |
+| Kitchen 2 | 115 | 90 | 25 |
+| **Total** | **250** | **193** | **57** |
+
+This is a larger fictional demonstration dataset than the brief's **105 accepted boxes** sample, which remains covered separately by automated cutoff/kitchen-count tests. The demo contains Hebbal software office, Saraswathipuram bank, Hospital admin, Law college office (no accepted order), Vijayanagar technology office, Mysuru industrial office and University administration.
+
+**To remove obsolete menu/cart/sales data and old demo accounts and insert new records, run the explicit reset in a dedicated non-production demo database only.** This is a **destructive reset of that entire selected demo database**, including users, so back up anything valuable first. It does not run automatically on startup and does not touch a live production database.
+
+1. Point your local `server/.env` `MONGODB_URI` to a database named distinctly, e.g. `annapoorna_demo` (not your production `annapoorna` database). If using Atlas, create or select a separate development/staging database.
+2. In the ignored `server/.env` set:
+
+   ```dotenv
+   NODE_ENV=development
+   ALLOW_DEMO_RESET=true
+   RESET_DATABASE_NAME=annapoorna_demo
+   DEMO_SERVICE_DATE=2026-12-11
+   DEMO_PASSWORD=your-private-demo-password
+   ```
+
+   The database name in `RESET_DATABASE_NAME` **must exactly match** the connected name and include `demo`, `dev`, `test` or `staging`. Production mode always blocks the reset; do not enable these flags on Render.
+3. Run `npm run db:reset-demo --prefix server` from the project root. The script exports **every existing non-system collection** as a locally stored JSON snapshot under `server/backups/office-demo-reset-*/` **before deleting anything**, then recreates current collection indexes and seeds the new accounts, kitchens and accepted orders. Backups are gitignored and can contain private data—never commit or share them. The JSON backup is for recovery/reference and may need date/ObjectId conversion for restoration.
+4. Start the app normally and sign in to the demo manager account `manager@annapoorna.demo`. Select the seeded service date in the manager dashboard. The reset creates new accounts using the `DEMO_PASSWORD` you configured. Use separate, private credentials for any production accounts.
+
+The non-destructive alternative is `npm run seed:office-demo --prefix server` with `ALLOW_DEMO_SEED=true`, which inserts only missing demo accounts and orders, without deleting the old data.
+
+**Important:** Editing GitHub code alone cannot access or reset your actual Atlas database. You must run the command from a machine securely configured for your intended *development* Atlas database. If an existing hosted database contains valuable data, do not use this reset command against it.
 
 ## Deployment
 
@@ -108,7 +137,6 @@ Example identities: `manager@annapoorna.demo`, `hebbal.office@annapoorna.demo`, 
 
 The cutoff is enforced server-side on office orders in **Asia/Kolkata**. Kitchen reporting counts confirmed office orders, not individual dishes. Kitchens do not edit orders. Refreshing a dashboard fetches recent database data; it is not a push notification, SMS or WhatsApp integration. The application cannot guarantee that food waste is reduced until real operating results are measured.
 
-## Visual design and photography
-The frontend uses a responsive botanical-green and warm-cream lunch-service visual style. The public landing page displays a relevant Karnataka lunch photograph; the office order form uses distinct vegetarian and non-vegetarian quantity cards. Manager and kitchen production dashboards avoid decorative food photos so counts remain easy to read.
+## Visual design
 
-**Photo credit:** *Lunch from Karnataka on a plantain leaf* by **Pamri**, available on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lunch_from_Karnataka_on_a_plantain_leaf.jpg). The copyright holder dedicated the file to the public domain. The photograph is loaded from Wikimedia rather than stored in the repository; it is illustrative, not a promise of specific lunch-box contents. If external images are blocked, the browser may show the descriptive alternative text and themed background.
+The frontend uses local, lightweight lunch illustrations for the landing page and veg/non-veg box quantity cards, with no third-party image-loading dependency. The manager and kitchen dashboards prioritize readable order data rather than food photos.

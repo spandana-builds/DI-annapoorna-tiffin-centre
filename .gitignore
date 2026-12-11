@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+client/.env.local
+*.log
+.DS_Store
+Thumbs.db
+.vercel
+.idea/
+.vscode/
+
+# Private database snapshots made before any demo reset
+server/backups/
+backups/

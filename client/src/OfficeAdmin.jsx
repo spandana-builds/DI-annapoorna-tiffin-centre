@@ -2,7 +2,8 @@ import {useEffect,useState,useCallback} from 'react';
 import {api} from './api.js';
 import {DonutChart,BarChart} from './DashboardCharts.jsx';
 import BriefScenario from './BriefScenario.jsx';
-import {businessContext,kitchenProductionCsv} from './operationsMetrics.js';
+import {kitchenProductionCsv} from './operationsMetrics.js';
+import DailyProductionPlan from './DailyProductionPlan.jsx';
 import {kitchenHandoffText} from './kitchenHandoff.js';
 import CompanyOrdersPanel from './CompanyOrdersPanel.jsx';
 const blank={name:'',customerEmail:'',kitchenId:'kitchen-1',active:true};
@@ -61,18 +62,9 @@ export default function OfficeAdmin({token}){
   {error&&<p role="alert" className="error">{error}</p>}{notice&&<p role="status" className="notice">{notice}</p>}
   <section className="office-counts"><div className="office-counts-top"><div><h3>Kitchen production summary</h3><p className="office-muted">Confirmed daily orders, grouped by assigned kitchen. {lastSynced?`Last refreshed ${lastSynced.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})} IST`:'Waiting for first refresh'}{report?.lastOrderUpdate?' · Last order update '+new Date(report.lastOrderUpdate).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' IST':''}</p></div><div className="office-report-controls"><label>Service date<input aria-label="Service date" type="date" value={date||report?.serviceDate||''} onChange={e=>setDate(e.target.value)}/></label><button type="button" className="office-export" disabled={!report} onClick={downloadProductionSheet}>Download kitchen sheet (CSV)</button></div></div>
    {report?<><div className="office-kpi"><div><small>TOTAL BOXES</small><strong>{report.totalBoxes}</strong></div><div><small>VEG BOXES</small><strong>{report.totalVeg}</strong></div><div><small>NON-VEG BOXES</small><strong>{report.totalNonVeg}</strong></div><div><small>OFFICES ORDERED</small><strong>{report.totalOffices}</strong></div></div>
+   <DailyProductionPlan report={report}/>
    <CompanyOrdersPanel offices={offices} report={report}/>
-   <div className="office-planning">
-    <div className="office-planning-header"><span className="dash-eyebrow">OPERATIONAL PLANNING · BRIEF ASSUMPTIONS</span><h4>Daily production reference</h4></div>
-    <div className="office-planning-grid">
-     <div><small>Daily service reference</small><strong>250 boxes</strong><span>The brief's typical production volume, not a booking limit.</span></div>
-     <div><small>Current selected-date total</small><strong>{report.totalBoxes} boxes</strong><span>{businessContext(report.totalBoxes).referencePercent}% of the 250-box reference.</span></div>
-     <div><small>Loss on a wrong-count day</small><strong>₹{businessContext(report.totalBoxes).hypotheticalLossOnErrorDay.toLocaleString('en-IN')}</strong><span>15 affected boxes × ₹80 (illustrative).</span></div>
-     <div><small>Historical frequency</small><strong>1 in 20 days</strong><span>Reported in the brief; not a measured app metric.</span></div>
-    </div>
-    {report.totalBoxes>250&&<p className="office-capacity-note">This day's orders exceed the brief's 250-box production reference by {report.totalBoxes-250}. Verify kitchen capacity; orders are not automatically rejected.</p>}
-    <p className="office-planning-foot">The previous manual counting process could cause shortages or waste. The live kitchen counts above remove the need to total office orders by hand. ₹1,200 is a hypothetical error-day cost, not savings already achieved.</p>
-   </div>{report.totalUnclassified>0&&<p className="office-legacy-notice">{report.totalUnclassified} older boxes have no veg/non-veg classification. Ask these offices to update their orders before the cutoff.</p>}<div className="dash-chart-grid office-charts">
+   {report.totalUnclassified>0&&<p className="office-legacy-notice">{report.totalUnclassified} older boxes have no veg/non-veg classification. Ask these offices to update their orders before the cutoff.</p>}<div className="dash-chart-grid office-charts">
   <section className="dash-chart-card"><div className="dash-chart-title"><div><h3>Meal type split</h3><p>Today's confirmed lunch-box mix</p></div></div><DonutChart centerLabel="boxes" segments={[{label:'Veg',value:report.totalVeg,color:'#245b43'},{label:'Non-veg',value:report.totalNonVeg,color:'#d0a36a'},{label:'Unclassified',value:report.totalUnclassified,color:'#a6acb0'}]}/></section>
   <section className="dash-chart-card"><div className="dash-chart-title"><div><h3>Kitchen production</h3><p>Boxes assigned to each kitchen</p></div></div><BarChart items={report.kitchens.map((k,i)=>({label:k.name,value:k.boxes,color:i===0?'#245b43':'#d0a36a'}))}/></section>
  </div>

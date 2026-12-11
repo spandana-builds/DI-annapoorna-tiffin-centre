@@ -45,7 +45,7 @@ export default function App(){
       <h1 id="office-home-title">Good food.<br/><em>Perfect counts.</em></h1>
       <p className="office-home-lead">A simpler way to order office lunch boxes. Submit veg and non-veg quantities before <strong>10:00 AM IST</strong> and let both kitchens prepare exactly what's needed.</p>
       <div className="office-home-actions"><button type="button" onClick={()=>{setShowRegister(false);navigate('account')}}>Sign in to order <span aria-hidden="true">↗</span></button><button type="button" className="plain" onClick={()=>{setShowRegister(true);navigate('account')}}>Register your office</button></div>
-      <div className="hero-trust"><span><strong>10 AM</strong> fixed cutoff</span><span><strong>2</strong> kitchen dashboards</span><span><strong>Veg + non-veg</strong> counts</span></div>
+      <div className="hero-trust"><span><strong>10 AM</strong> fixed cutoff</span><span><strong>2</strong> production kitchens</span><span><strong>250</strong> typical boxes / day</span></div>
      </div>
      <div className="office-hero-visual">
       <img className="office-hero-image" src="/illustrations/lunch-hero.svg" alt="Illustration of a packed Karnataka office lunch meal with rice, curry and vegetables" fetchPriority="high"/>

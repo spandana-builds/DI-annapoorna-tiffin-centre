@@ -13,18 +13,18 @@ const localConfig={nodeEnv:'development',bcryptRounds:4};
 describe('safe seeded office demo and synchronized production reporting',()=>{
  it('creates office, manager and kitchen users and accepted orders exactly once',async()=>{
   const first=await seedOfficeDemo(localConfig,{date:'2026-12-10',password:'User@123'});
-  expect(first.accounts).toHaveLength(7);
-  expect(first.accounts.filter(a=>a.created)).toHaveLength(7);
-  expect(first.report).toMatchObject({serviceDate:'2026-12-10',totalVeg:85,totalNonVeg:20,totalBoxes:105,totalOffices:3});
-  expect(first.report.kitchens.map(k=>[k.vegCount,k.nonVegCount,k.boxes])).toEqual([[55,20,75],[30,0,30]]);
+  expect(first.accounts).toHaveLength(10);
+  expect(first.accounts.filter(a=>a.created)).toHaveLength(10);
+  expect(first.report).toMatchObject({serviceDate:'2026-12-10',totalVeg:193,totalNonVeg:57,totalBoxes:250,totalOffices:6});
+  expect(first.report.kitchens.map(k=>[k.vegCount,k.nonVegCount,k.boxes])).toEqual([[103,32,135],[90,25,115]]);
   expect(first.report.kitchens.flatMap(k=>k.orders.map(o=>o.officeName))).not.toContain('Law college office');
-  expect(await OfficeOrder.countDocuments({serviceDate:'2026-12-10'})).toBe(3);
+  expect(await OfficeOrder.countDocuments({serviceDate:'2026-12-10'})).toBe(6);
   const second=await seedOfficeDemo(localConfig,{date:'2026-12-10',password:'User@123'});
   expect(second.accounts.every(a=>a.created===false)).toBe(true);
-  expect(await OfficeOrder.countDocuments({serviceDate:'2026-12-10'})).toBe(3);
+  expect(await OfficeOrder.countDocuments({serviceDate:'2026-12-10'})).toBe(6);
   const manager=await User.findOne({email:DEMO_MANAGER_EMAIL}).lean();
   expect(manager.role).toBe('admin');
-  expect(await User.countDocuments({email:{$in:DEMO_OFFICES.map(o=>o.email)}})).toBe(4);
+  expect(await User.countDocuments({email:{$in:DEMO_OFFICES.map(o=>o.email)}})).toBe(7);
  });
  it('keeps production and manager dashboard in sync with corrected office quantities',async()=>{
   await seedOfficeDemo(localConfig,{date:'2026-12-10',password:'User@123'});
@@ -39,11 +39,11 @@ describe('safe seeded office demo and synchronized production reporting',()=>{
   expect(updated.status).toBe(200);expect(updated.body.updated).toBe(true);
   const dashboard=await request(app).get('/api/admin/kitchen-counts?date=2026-12-10').set(bearer(manager.body.token));
   expect(dashboard.status).toBe(200);
-  expect(dashboard.body.report).toMatchObject({totalVeg:90,totalNonVeg:20,totalBoxes:110,totalOffices:3});
+  expect(dashboard.body.report).toMatchObject({totalVeg:198,totalNonVeg:57,totalBoxes:255,totalOffices:6});
   const prep=await request(app).get('/api/kitchen/production?date=2026-12-10').set(bearer(kitchen.body.token));
   expect(prep.status).toBe(200);
-  expect(prep.body.kitchen).toMatchObject({vegCount:60,nonVegCount:20,boxes:80,offices:2});
-  expect(await OfficeOrder.countDocuments({serviceDate:'2026-12-10'})).toBe(3);
+  expect(prep.body.kitchen).toMatchObject({vegCount:108,nonVegCount:32,boxes:140,offices:3});
+  expect(await OfficeOrder.countDocuments({serviceDate:'2026-12-10'})).toBe(6);
  });
  it('rejects enabling demo account creation in production configuration',async()=>{
   await expect(seedOfficeDemo({nodeEnv:'production',bcryptRounds:4},{date:'2026-12-10',password:'User@123'})).rejects.toThrow(/production/i);

@@ -9,11 +9,15 @@ import {hashPassword} from '../lib/passwords.js';
 import {validateReportDate,kitchenReport} from '../services/officeService.js';
 
 export const DEMO_MANAGER_EMAIL='manager@annapoorna.demo';
+// Six confirmed office orders total 250 boxes; Law college remains pending due to a 10:04 order.
 export const DEMO_OFFICES=[
  {name:'Hebbal software office',email:'hebbal.office@annapoorna.demo',kitchenId:'kitchen-1',vegCount:40,nonVegCount:20,time:'09:12'},
  {name:'Saraswathipuram bank branch',email:'saraswathipuram.bank@annapoorna.demo',kitchenId:'kitchen-1',vegCount:15,nonVegCount:0,time:'09:58'},
  {name:'Law college office',email:'lawcollege.office@annapoorna.demo',kitchenId:'kitchen-2',vegCount:0,nonVegCount:10,time:'10:04'},
- {name:'Hospital admin',email:'hospital.admin@annapoorna.demo',kitchenId:'kitchen-2',vegCount:30,nonVegCount:0,time:'08:40'}
+ {name:'Hospital admin',email:'hospital.admin@annapoorna.demo',kitchenId:'kitchen-2',vegCount:30,nonVegCount:0,time:'08:40'},
+ {name:'Vijayanagar technology office',email:'vijayanagar.tech@annapoorna.demo',kitchenId:'kitchen-1',vegCount:48,nonVegCount:12,time:'09:24'},
+ {name:'Mysuru industrial office',email:'industrial.office@annapoorna.demo',kitchenId:'kitchen-2',vegCount:25,nonVegCount:15,time:'09:36'},
+ {name:'University administration',email:'university.admin@annapoorna.demo',kitchenId:'kitchen-2',vegCount:35,nonVegCount:10,time:'09:45'}
 ];
 export const DEMO_KITCHENS=[
  {name:'Kitchen 1 staff',email:'kitchen1@annapoorna.demo',role:'kitchen',kitchenId:'kitchen-1'},
