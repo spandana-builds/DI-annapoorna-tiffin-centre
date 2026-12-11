@@ -6,10 +6,10 @@ import {businessContext,kitchenProductionCsv} from './operationsMetrics.js';
 import {kitchenHandoffText} from './kitchenHandoff.js';
 const blank={name:'',customerEmail:'',kitchenId:'kitchen-1',active:true};
 export default function OfficeAdmin({token}){
- const [offices,setOffices]=useState([]),[kitchens,setKitchens]=useState([]),[report,setReport]=useState(null),[date,setDate]=useState(''),[autoRefresh,setAutoRefresh]=useState(true),[lastSynced,setLastSynced]=useState(null),[form,setForm]=useState(blank),[edit,setEdit]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+ const [staff,setStaff]=useState([]),[staffEmail,setStaffEmail]=useState(''),[staffKitchen,setStaffKitchen]=useState('kitchen-1'),[offices,setOffices]=useState([]),[kitchens,setKitchens]=useState([]),[report,setReport]=useState(null),[date,setDate]=useState(''),[autoRefresh,setAutoRefresh]=useState(true),[lastSynced,setLastSynced]=useState(null),[form,setForm]=useState(blank),[edit,setEdit]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{
-  const [o,k,r]=await Promise.all([api('/admin/offices',{token}),api('/admin/kitchens',{token}),api('/admin/kitchen-counts'+(date?'?date='+encodeURIComponent(date):''),{token})]);
-  setOffices(o.offices);setKitchens(k.kitchens);setReport(r.report);setLastSynced(new Date());
+  const [o,k,r,team]=await Promise.all([api('/admin/offices',{token}),api('/admin/kitchens',{token}),api('/admin/kitchen-counts'+(date?'?date='+encodeURIComponent(date):''),{token}),api('/admin/kitchen-staff',{token})]);
+  setOffices(o.offices);setKitchens(k.kitchens);setReport(r.report);setStaff(team.staff);setLastSynced(new Date());
  },[token,date]);
  useEffect(()=>{load().catch(e=>setError(e.message))},[load]);
  useEffect(()=>{
@@ -23,6 +23,14 @@ export default function OfficeAdmin({token}){
   await api('/admin/offices'+(edit?'/'+edit:''),{token,method:edit?'PUT':'POST',body:form});
   setEdit(null);setForm(blank);await load();setNotice('Office assignment saved.');
  }catch(err){setError(err.message)}finally{setBusy(false)}}
+ async function assignStaff(e){
+  e.preventDefault();setBusy(true);setError('');setNotice('');
+  try{
+   await api('/admin/kitchen-staff',{token,method:'POST',body:{email:staffEmail,kitchenId:staffKitchen}});
+   setStaffEmail('');await load();
+   setNotice('Kitchen staff assigned. They must sign in again to open their kitchen dashboard.');
+  }catch(err){setError(err.message)}finally{setBusy(false)}
+ }
  function editOffice(o){setEdit(o.id);setForm({name:o.name,customerEmail:o.customerEmail||'',kitchenId:o.kitchenId,active:o.active});}
  async function copyKitchenSummary(kitchen){
   if(!report)return;
@@ -58,6 +66,16 @@ export default function OfficeAdmin({token}){
   <section className="dash-chart-card"><div className="dash-chart-title"><div><h3>Kitchen production</h3><p>Boxes assigned to each kitchen</p></div></div><BarChart items={report.kitchens.map((k,i)=>({label:k.name,value:k.boxes,color:i===0?'#245b43':'#d0a36a'}))}/></section>
  </div>
    <div className="office-kitchens">{report.kitchens.map(k=><article key={k.id}><div className="office-kitchen-head"><h4>{k.name}</h4><button type="button" className="office-copy" onClick={()=>copyKitchenSummary(k)}>Copy kitchen summary</button></div><strong>{k.boxes} boxes</strong><div className="office-diet-summary"><span>Veg: <strong>{k.vegCount}</strong></span><span>Non-veg: <strong>{k.nonVegCount}</strong></span>{k.unclassifiedBoxes>0&&<span>Unclassified: <strong>{k.unclassifiedBoxes}</strong></span>}</div><p>{k.offices} {k.offices===1?'office':'offices'}</p>{k.orders.map(o=><div className="office-kitchen-line" key={o.id}><span>{o.officeName}<small>{o.vegCount==null?'Unclassified':o.vegCount+' veg · '+o.nonVegCount+' non-veg'}</small></span><strong>{o.boxes}</strong></div>)}</article>)}</div></>:<p>Loading counts…</p>}
+  </section>
+  <section className="office-staff-section">
+   <span className="dash-eyebrow">KITCHEN ACCESS</span><h3>Kitchen staff accounts</h3>
+   <p>Staff register with an email like an office representative. Assign their account below. Staff then sign in again and see only their assigned kitchen's production counts.</p>
+   <form className="office-staff-form" onSubmit={assignStaff}>
+    <label>Registered staff email<input type="email" required value={staffEmail} onChange={e=>setStaffEmail(e.target.value)} placeholder="kitchen@example.com"/></label>
+    <label>Kitchen<select value={staffKitchen} onChange={e=>setStaffKitchen(e.target.value)}><option value="kitchen-1">Kitchen 1</option><option value="kitchen-2">Kitchen 2</option></select></label>
+    <button disabled={busy}>Assign staff</button>
+   </form>
+   {staff.length>0&&<div className="office-staff-list">{staff.map(member=><div key={member.id}><strong>{member.name}</strong><span>{member.email} · {member.kitchenId==='kitchen-1'?'Kitchen 1':'Kitchen 2'}</span></div>)}</div>}
   </section>
   <BriefScenario/>
   <div className="office-admin-grid">

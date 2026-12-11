@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import Admin from './Admin.jsx';
 import OfficePortal from './OfficePortal.jsx';
+import KitchenPortal from './KitchenPortal.jsx';
 import {api} from './api.js';
 
 export default function App(){
@@ -12,6 +13,8 @@ export default function App(){
  const [notice,setNotice]=useState('');
  const token=session?.token;
  const isAdmin=session?.user?.role==='admin';
+ const isKitchen=session?.user?.role==='kitchen';
+ const landing=isAdmin?'admin':isKitchen?'kitchen':'office';
  function navigate(next){setError('');setNotice('');setPage(next)}
  async function handleAuth(event){
   event.preventDefault();if(busy)return;
@@ -19,7 +22,7 @@ export default function App(){
   setBusy(true);setError('');setNotice('');
   try{
    const result=await api('/auth/'+(showRegister?'register':'login'),{method:'POST',body});
-   setSession(result);setPage(result.user.role==='admin'?'admin':'office');
+   setSession(result);setPage(result.user.role==='admin'?'admin':result.user.role==='kitchen'?'kitchen':'office');
    if(showRegister)setNotice('Account created. The manager must link your email to an office before you can order.');
   }catch(err){setError(err.message)}finally{setBusy(false)}
  }
@@ -27,9 +30,9 @@ export default function App(){
  return <>
   <div className="announcement-bar">ANNAPOORNA TIFFIN CENTRE <span className="announcement-separator">•</span> OFFICE LUNCH-BOX ORDERING <span className="announcement-separator">•</span> MYSURU</div>
   <header className="site-header">
-   <button type="button" className="brand" onClick={()=>navigate(token?(isAdmin?'admin':'office'):'home')}><span className="brand-mark" aria-hidden="true">✺</span> Annapoorna <small>OFFICE LUNCH BOXES</small></button>
+   <button type="button" className="brand" onClick={()=>navigate(token?landing:'home')}><span className="brand-mark" aria-hidden="true">✺</span> Annapoorna <small>OFFICE LUNCH BOXES</small></button>
    <nav aria-label="Main navigation">
-    {token?<><button type="button" className="nav-active" onClick={()=>navigate(isAdmin?'admin':'office')}>{isAdmin?'Manager dashboard':'Office ordering'}</button><button type="button" onClick={signOut}>Sign out</button></>:<><button type="button" onClick={()=>navigate('home')}>How it works</button><button type="button" className="nav-active" onClick={()=>{setShowRegister(false);navigate('account')}}>Sign in</button></>}
+    {token?<><button type="button" className="nav-active" onClick={()=>navigate(landing)}>{isAdmin?'Manager dashboard':isKitchen?'Kitchen production':'Office ordering'}</button><button type="button" onClick={signOut}>Sign out</button></>:<><button type="button" onClick={()=>navigate('home')}>How it works</button><button type="button" className="nav-active" onClick={()=>{setShowRegister(false);navigate('account')}}>Sign in</button></>}
    </nav>
   </header>
   <main className="office-only-main">
@@ -43,14 +46,14 @@ export default function App(){
     <div className="office-home-steps">
      <article><span>01</span><h2>Register and get assigned</h2><p>An office representative signs up; the manager links the account to an office and Kitchen 1 or Kitchen 2.</p></article>
      <article><span>02</span><h2>Submit before 10 AM</h2><p>Enter veg and non-veg lunch-box quantities. Late submissions are rejected by the server.</p></article>
-     <article><span>03</span><h2>Prepare exact counts</h2><p>Manager views refreshed kitchen-wise totals and shares a production summary or CSV with kitchen staff.</p></article>
+     <article><span>03</span><h2>Prepare exact counts</h2><p>Manager and kitchen staff see their current production totals; kitchen staff see only their assigned kitchen.</p></article>
     </div>
     <p className="office-home-scope">Built for office lunch-box production. Individual food ordering, shopping carts, and payments are not part of this workflow.</p>
    </section>}
    {!token&&page==='account'&&<section className="panel office-auth">
     <span className="dash-eyebrow">OFFICE LUNCH-BOX SERVICE</span>
     <h1>{showRegister?'Create representative account':'Sign in'}</h1>
-    <p>{showRegister?'Register your office contact account, then ask the manager to assign it to your office.':'Office representatives and managers use the same secure sign-in.'}</p>
+    <p>{showRegister?'Register your office contact account, then ask the manager to assign it to your office.':'Office representatives, managers, and assigned kitchen staff use the same secure sign-in.'}</p>
     <form onSubmit={handleAuth}>
      {showRegister&&<><label>Representative name<input name="name" required minLength={2} maxLength={100}/></label><label>Phone (optional)<input name="phone" type="tel" pattern="[0-9]{10,15}"/></label></>}
      <label>Email<input name="email" type="email" required autoComplete="email"/></label>
@@ -60,7 +63,8 @@ export default function App(){
     <button type="button" className="plain" onClick={()=>{setError('');setShowRegister(v=>!v)}}>{showRegister?'Already have an account? Sign in':'New office representative? Register'}</button>
    </section>}
    {token&&isAdmin&&<Admin token={token}/>}
-   {token&&!isAdmin&&<OfficePortal token={token}/>}
+   {token&&!isAdmin&&!isKitchen&&<OfficePortal token={token}/>}
+   {token&&isKitchen&&<KitchenPortal token={token}/>}
   </main>
   <footer className="site-footer"><div className="simple-footer-inner"><div className="simple-footer-brand"><strong>✺ Annapoorna</strong><p>Office lunch-box counts, confirmed before 10:00 AM IST.</p></div><span>Mysuru · Kitchen 1 & Kitchen 2</span></div></footer>
  </>;

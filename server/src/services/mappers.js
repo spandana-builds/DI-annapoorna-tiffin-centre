@@ -1,4 +1,4 @@
 import {paiseToRupees,rupeesToPaise} from '../lib/money.js';const money=v=>paiseToRupees(rupeesToPaise(v));
-export function toUser(u){return {id:u._id,name:u.name,email:u.email,phone:u.phone??null,role:u.role,createdAt:u.createdAt};}
+export function toUser(u){return {id:u._id,name:u.name,email:u.email,phone:u.phone??null,role:u.role,...(u.role==='kitchen'?{kitchenId:u.kitchenId}:{}),createdAt:u.createdAt};}
 export function toMenuItem(m){return {id:m._id,name:m.name,description:m.description,price:money(m.price),imageUrl:m.imageUrl,category:m.category,dietaryType:m.dietaryType||'unspecified',isAvailable:Boolean(m.isAvailable)};}
 export function toOrder(o,u){return {id:o._id,orderNumber:o.orderNumber,status:o.status,serviceDate:o.serviceDate,subtotal:money(o.subtotal),total:money(o.total),notes:o.notes??null,placedAt:o.placedAt,customer:{id:o.userId,name:u?.name??null,email:u?.email??null},items:o.items.map(i=>({id:i.id,menuItemId:i.menuItemId,name:i.name,unitPrice:money(i.unitPrice),quantity:i.quantity,lineTotal:money(i.lineTotal)}))};}

@@ -879,3 +879,25 @@ footer strong,footer span,footer a {position:relative;z-index:1;}
 .office-auth>.plain{margin-top:17px;}
 .office-manager-shell{min-height:650px;}
 @media(max-width:780px){.office-home{padding:44px 20px 60px;}.office-home-steps{grid-template-columns:1fr;}.office-home-steps article{padding:20px;}.office-auth{margin:26px 15px 55px;padding:24px;}}
+
+/* Dedicated kitchen-staff read-only production page */
+.kitchen-portal{max-width:1000px;margin:38px auto 75px;padding:28px;}
+.kitchen-portal>p{color:#617564;}
+.kitchen-portal-head{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:25px 0 22px;}
+.kitchen-portal-head h2{margin:0 0 5px;}
+.kitchen-portal-head p{margin:2px 0;}
+.kitchen-portal-head small{color:#698270;}
+.kitchen-portal-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0 28px;}
+.kitchen-portal-totals>div{padding:20px;background:#eff7ed;border-radius:13px;border:1px solid #d5e6d1;}
+.kitchen-portal-totals small{display:block;color:#58735e;font-size:11px;font-weight:800;}
+.kitchen-portal-totals strong{display:block;color:#1e5038;font-size:38px;line-height:1.4;}
+.kitchen-portal-office{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid #e5ebe2;padding:14px 0;}
+.kitchen-portal-office p{margin:2px 0;color:#67816d;font-size:12px;}
+.office-staff-section{background:#fff;border:1px solid #e0e9de;border-radius:15px;padding:22px;margin:23px 0;}
+.office-staff-section>p{color:#667c6b;font-size:12px;}
+.office-staff-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0;}
+.office-staff-form label{display:grid;gap:5px;flex:1;min-width:180px;font-size:12px;}
+.office-staff-form label input,.office-staff-form label select{width:100%;}
+.office-staff-list>div{padding:10px 0;border-top:1px solid #e5ebe2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;}
+.office-staff-list>div span{color:#64796a;}
+@media(max-width:600px){.kitchen-portal{margin:20px 12px 50px;padding:17px;}.kitchen-portal-totals{gap:8px;}.kitchen-portal-totals>div{padding:11px;}.kitchen-portal-totals strong{font-size:27px;}}

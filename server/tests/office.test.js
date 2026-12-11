@@ -73,6 +73,37 @@ describe('office daily box orders',()=>{
   expect(report).toMatchObject({totalVeg:85,totalNonVeg:20,totalBoxes:105,totalUnclassified:0,totalOffices:3});
   expect(report.kitchens.map(k=>[k.vegCount,k.nonVegCount,k.boxes])).toEqual([[55,20,75],[30,0,30]]);
  });
+ it('provides kitchen staff only their assigned kitchen totals and refreshed corrections',async()=>{
+  const app=appAt(BEFORE_CUTOFF);
+  const office1=await setup(app,'Hebbal office','kitchen-1');
+  const office2=await setup(app,'Hospital office','kitchen-2');
+  const a=await registerCustomer(app,{name:'Kitchen Staff One'});
+  const b=await registerCustomer(app,{name:'Kitchen Staff Two'});
+  const email1=a.credentials.email,email2=b.credentials.email;
+  expect((await request(app).post('/api/admin/kitchen-staff').set(office1.user).send({email:email1,kitchenId:'kitchen-1'})).status).toBe(403);
+  expect((await request(app).post('/api/admin/kitchen-staff').set(office1.admin).send({email:email1,kitchenId:'kitchen-1'})).status).toBe(200);
+  expect((await request(app).post('/api/admin/kitchen-staff').set(office1.admin).send({email:email2,kitchenId:'kitchen-2'})).status).toBe(200);
+  const staff1=await request(app).post('/api/auth/login').send({email:email1,password:a.credentials.password});
+  const staff2=await request(app).post('/api/auth/login').send({email:email2,password:b.credentials.password});
+  expect(staff1.body.user.role).toBe('kitchen');
+  expect(staff1.body.user.kitchenId).toBe('kitchen-1');
+  await request(app).post('/api/offices/order').set(office1.user).send({vegCount:40,nonVegCount:20,notes:'Reception'});
+  await request(app).post('/api/offices/order').set(office2.user).send({vegCount:30,nonVegCount:0});
+  const one=await request(app).get('/api/kitchen/production').set(bearer(staff1.body.token));
+  const two=await request(app).get('/api/kitchen/production').set(bearer(staff2.body.token));
+  expect(one.status).toBe(200);
+  expect(one.body.kitchen).toMatchObject({id:'kitchen-1',vegCount:40,nonVegCount:20,boxes:60,offices:1});
+  expect(one.body.kitchen.orders.map(o=>o.officeName)).toEqual(['Hebbal office']);
+  expect(two.body.kitchen).toMatchObject({id:'kitchen-2',vegCount:30,nonVegCount:0,boxes:30,offices:1});
+  expect(two.body.kitchen.orders.map(o=>o.officeName)).toEqual(['Hospital office']);
+  expect((await request(app).get('/api/kitchen/production').set(office1.user)).status).toBe(403);
+  expect((await request(app).get('/api/admin/kitchen-counts').set(bearer(staff1.body.token))).status).toBe(403);
+  expect((await request(app).post('/api/offices/order').set(bearer(staff1.body.token)).send({vegCount:2,nonVegCount:0})).status).toBe(403);
+  await request(app).post('/api/offices/order').set(office1.user).send({vegCount:55,nonVegCount:15});
+  const changed=await request(app).get('/api/kitchen/production').set(bearer(staff1.body.token));
+  expect(changed.body.kitchen).toMatchObject({vegCount:55,nonVegCount:15,boxes:70,offices:1});
+  expect((await request(app).post('/api/admin/kitchen-staff').set(office1.admin).send({email:office1.office.customerEmail,kitchenId:'kitchen-2'})).status).toBe(409);
+ });
  it('retains legacy totals as unclassified without guessing the dietary split',async()=>{
   const app=appAt(BEFORE_CUTOFF);
   const a=await setup(app,'Legacy office','kitchen-2');
