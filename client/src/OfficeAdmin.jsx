@@ -4,6 +4,7 @@ import {DonutChart,BarChart} from './DashboardCharts.jsx';
 import BriefScenario from './BriefScenario.jsx';
 import {businessContext,kitchenProductionCsv} from './operationsMetrics.js';
 import {kitchenHandoffText} from './kitchenHandoff.js';
+import CompanyOrdersPanel from './CompanyOrdersPanel.jsx';
 const blank={name:'',customerEmail:'',kitchenId:'kitchen-1',active:true};
 export default function OfficeAdmin({token}){
  const [staff,setStaff]=useState([]),[staffEmail,setStaffEmail]=useState(''),[staffKitchen,setStaffKitchen]=useState('kitchen-1'),[offices,setOffices]=useState([]),[kitchens,setKitchens]=useState([]),[report,setReport]=useState(null),[date,setDate]=useState(''),[autoRefresh,setAutoRefresh]=useState(true),[lastSynced,setLastSynced]=useState(null),[form,setForm]=useState(blank),[edit,setEdit]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
@@ -59,7 +60,9 @@ export default function OfficeAdmin({token}){
   <div className="office-heading"><div><h2>Office orders & kitchens</h2><p>Manage office assignments and get accurate daily lunch-box counts.</p></div><div className="office-live-controls"><label className="office-refresh-toggle"><input type="checkbox" checked={autoRefresh} onChange={e=>setAutoRefresh(e.target.checked)}/> Auto-refresh every 10s</label><button className="plain" disabled={busy} onClick={()=>load().catch(e=>setError(e.message))}>Refresh now</button></div></div>
   {error&&<p role="alert" className="error">{error}</p>}{notice&&<p role="status" className="notice">{notice}</p>}
   <section className="office-counts"><div className="office-counts-top"><div><h3>Kitchen production summary</h3><p className="office-muted">Confirmed daily orders, grouped by assigned kitchen. {lastSynced?`Last refreshed ${lastSynced.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})} IST`:'Waiting for first refresh'}{report?.lastOrderUpdate?' · Last order update '+new Date(report.lastOrderUpdate).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' IST':''}</p></div><div className="office-report-controls"><label>Service date<input aria-label="Service date" type="date" value={date||report?.serviceDate||''} onChange={e=>setDate(e.target.value)}/></label><button type="button" className="office-export" disabled={!report} onClick={downloadProductionSheet}>Download kitchen sheet (CSV)</button></div></div>
-   {report?<><div className="office-kpi"><div><small>TOTAL BOXES</small><strong>{report.totalBoxes}</strong></div><div><small>VEG BOXES</small><strong>{report.totalVeg}</strong></div><div><small>NON-VEG BOXES</small><strong>{report.totalNonVeg}</strong></div><div><small>OFFICES ORDERED</small><strong>{report.totalOffices}</strong></div></div><div className="office-planning">
+   {report?<><div className="office-kpi"><div><small>TOTAL BOXES</small><strong>{report.totalBoxes}</strong></div><div><small>VEG BOXES</small><strong>{report.totalVeg}</strong></div><div><small>NON-VEG BOXES</small><strong>{report.totalNonVeg}</strong></div><div><small>OFFICES ORDERED</small><strong>{report.totalOffices}</strong></div></div>
+   <CompanyOrdersPanel offices={offices} report={report}/>
+   <div className="office-planning">
     <div className="office-planning-header"><span className="dash-eyebrow">OPERATIONAL PLANNING · BRIEF ASSUMPTIONS</span><h4>Daily production reference</h4></div>
     <div className="office-planning-grid">
      <div><small>Daily service reference</small><strong>250 boxes</strong><span>The brief's typical production volume, not a booking limit.</span></div>

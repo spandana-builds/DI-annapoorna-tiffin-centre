@@ -163,3 +163,39 @@ input[type=checkbox]{accent-color:var(--leaf)}
 @media(max-width:1150px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{min-height:unset}.admin-side-foot{display:none}}
 @media(max-width:800px){.office-home-steps,.office-kpi,.office-planning-grid,.brief-demo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-chart-grid,.office-kitchens,.office-admin-grid{grid-template-columns:1fr}}
 @media(max-width:540px){.site-header{position:static;align-items:start;flex-wrap:wrap}.office-home{padding:45px 20px}.office-home-lead{font-size:15px}.panel,.office-counts,.office-editor,.office-list,.office-staff-section,.dash-chart-card{padding:17px}.office-auth,.office-portal,.kitchen-portal{margin:20px 12px 50px}.office-facts,.office-diet-grid,.kitchen-portal-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.office-facts>div:last-child,.kitchen-portal-totals>div:last-child{grid-column:1/-1}.office-kpi strong,.brief-demo-stats strong{font-size:22px}}
+
+/* Manager's company-by-company order control panel */
+.manager-orders{background:#fff;border:1px solid var(--stroke);border-radius:16px;padding:22px;margin:20px 0;box-shadow:0 8px 23px #153b2b06}
+.manager-orders-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.manager-orders-heading h3{font-size:24px;margin:6px 0}
+.manager-orders-heading p{font-size:12px;color:var(--muted);margin:4px 0}
+.manager-order-count{background:#edf5ed;border:1px solid #d7e5d5;border-radius:12px;padding:10px 16px;min-width:150px;text-align:center}
+.manager-order-count strong{display:block;font-size:25px;line-height:1.2;color:var(--forest)}
+.manager-order-count span{color:#56735e;font-size:11px}
+.manager-order-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:19px 0}
+.manager-order-highlights>div{padding:13px 16px;background:#f5f8f3;border-radius:11px;border:1px solid #e0eadd}
+.manager-order-highlights small{font-size:10px;color:#65816a;font-weight:700;display:block}
+.manager-order-highlights strong{font-size:27px;line-height:1.45;color:var(--forest)}
+.manager-order-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:18px 0 15px}
+.manager-order-controls label{min-width:150px;flex:1}
+.manager-order-controls label:first-child{flex:2;min-width:195px}
+.manager-order-controls input,.manager-order-controls select{width:100%}
+.manager-order-table-scroll{overflow-x:auto;border:1px solid var(--stroke);border-radius:11px}
+.manager-order-table{width:100%;border-collapse:collapse;min-width:780px;font-size:12px}
+.manager-order-table th{background:#f1f6ef;color:#3e604b;text-transform:uppercase;font-size:10px;letter-spacing:.6px;font-weight:800;text-align:left;padding:12px 11px}
+.manager-order-table td{padding:13px 11px;vertical-align:middle;border-top:1px solid #e8ede5}
+.manager-order-table tbody tr:hover{background:#fafcf9}
+.manager-order-table td:first-child{min-width:145px}
+.manager-order-table td strong{display:block;color:var(--forest);font-size:12px}
+.manager-order-table td small{display:block;color:#718174;font-size:10px;margin-top:3px}
+.manager-order-table .manager-num{text-align:right;font-variant-numeric:tabular-nums}
+.manager-order-table .manager-total-cell{font-weight:800;color:var(--forest);font-size:15px}
+.manager-order-status{display:inline-block;padding:5px 9px;font-size:10px;font-weight:800;border-radius:16px;white-space:nowrap}
+.manager-order-status-confirmed{color:#226339;background:#e0f3e5}
+.manager-order-status-pending{color:#935426;background:#fff0da}
+.manager-order-status-unclassified{color:#8c4c28;background:#fff0e4}
+.manager-order-status-inactive{color:#6b7470;background:#eef0ee}
+.manager-order-note{display:block;margin-top:4px;font-size:10px;color:#46614d;max-width:250px;overflow-wrap:anywhere}
+.manager-order-empty{padding:20px;text-align:center;color:var(--muted);font-size:12px}
+.manager-order-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:10px}
+@media(max-width:620px){.manager-orders{padding:15px}.manager-order-highlights{gap:7px}.manager-order-highlights>div{padding:10px}.manager-order-highlights strong{font-size:22px}.manager-order-controls label{min-width:130px}}

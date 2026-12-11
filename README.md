@@ -17,7 +17,9 @@ There is **no retail food menu, breakfast dish management, shopping cart, indivi
 ## User roles
 
 - **Office representative**: registers/signs in, is linked by the manager to one office and one kitchen, enters veg and non-veg box counts, and updates that day's order before 10:00 AM IST. The legacy database value for this role is `customer`, solely to preserve existing accounts.
-- **Manager/Admin**: assigns offices to Kitchen 1 or Kitchen 2; assigns kitchen staff; views all confirmed office orders, today's production totals and per-kitchen/meal breakdowns; copies each kitchen's production summary or exports CSV. Dashboard refreshes every 10 seconds and on tab refocus.
+- **Manager/Admin**: assigns offices to Kitchen 1 or Kitchen 2; assigns kitchen staff; sees the daily totals and a searchable company-wise table (office name/contact, kitchen, confirmed/pending/unclassified/inactive status, veg and non-veg boxes, total, last submission/update time, and kitchen notes). Filters show any kitchen or offices still awaiting orders. Copies each kitchen's production summary or exports CSV. Dashboard refreshes every 10 seconds and on tab refocus.
+
+The company table is derived from the registered office directory plus the **same confirmed MongoDB office-order report** used by kitchen production counts. A company without an accepted order appears as *Not ordered* with no quantities; it is never counted as zero accepted boxes or mistaken for a confirmed order. Retired/inactive offices are distinguished. Legacy boxes without a dietary split are marked *Needs classification*, and kitchen assignments for existing orders are taken from the saved order rather than a later directory reassignment.
 - **Kitchen staff**: logs in to a read-only dashboard restricted to their assigned kitchen. Counts refresh every 15 seconds while visible; staff can manually refresh or copy their own production handoff.
 
 ## Example from the sprint brief
