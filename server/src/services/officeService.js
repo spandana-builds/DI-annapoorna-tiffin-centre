@@ -5,7 +5,7 @@ import {Office,OfficeOrder,Kitchen,KITCHEN_IDS,DailyCapacityLock} from '../db/of
 import {User,nextId} from '../db/models.js';
 
 function viewOffice(o,u){return {id:o._id,name:o.name,customerEmail:u?.email||null,kitchenId:o.kitchenId,active:o.active};}
-function viewOrder(o){return {id:o._id,officeId:o.officeId,userId:o.userId,kitchenId:o.kitchenId,serviceDate:o.serviceDate,boxes:o.boxes,vegCount:o.vegCount??null,nonVegCount:o.nonVegCount??null,notes:o.notes||'',status:o.status,placedAt:o.placedAt,updatedAt:o.updatedAt};}
+function viewOrder(o){return {id:o._id,officeId:o.officeId,userId:o.userId,kitchenId:o.kitchenId,serviceDate:o.serviceDate,boxes:o.boxes,vegCount:o.vegCount??null,nonVegCount:o.nonVegCount??null,jainCount:o.jainCount??0,notes:o.notes||'',status:o.status,placedAt:o.placedAt,updatedAt:o.updatedAt};}
 function ordering(now,config){return evaluateOrderWindow(now(),{timeZone:config.businessTimezone,cutoff:config.orderCutoffTime});}
 async function assignedOffice(userId){
  const office=await Office.findOne({userId,active:true}).lean();
@@ -40,7 +40,7 @@ export async function submitOfficeOrder(userId,input,now,config){
  const firstWindow=ordering(now,config);
  if(!firstWindow.open)throw new HttpError(422,firstWindow.message,{nextAvailableDate:firstWindow.nextAvailableDate,cutoff:firstWindow.cutoff},'ORDERING_CLOSED');
  const serviceDate=firstWindow.orderingForDate;
- const requested=input.vegCount+input.nonVegCount;
+ const requested=input.vegCount+input.nonVegCount+(input.jainCount??0);
  const session=await mongoose.startSession();
  let saved;
  try{
@@ -61,7 +61,7 @@ export async function submitOfficeOrder(userId,input,now,config){
    if(total-previous+requested>DAILY_BOX_CAPACITY)
     throw new HttpError(409,`Only ${available} lunch boxes are available for today. Reduce your order quantity or contact the manager.`,
      {limit:DAILY_BOX_CAPACITY,confirmed:total,available,requested},'CAPACITY_EXCEEDED');
-   const attributes={userId,vegCount:input.vegCount,nonVegCount:input.nonVegCount,boxes:requested,
+   const attributes={userId,vegCount:input.vegCount,nonVegCount:input.nonVegCount,jainCount:input.jainCount??0,boxes:requested,
     notes:input.notes??'',status:'confirmed',placedAt:now()};
    const value=await OfficeOrder.findOneAndUpdate(
     {officeId:office._id,serviceDate},
@@ -132,16 +132,17 @@ export async function kitchenReport(date){
  const offices=await Office.find().lean();
  const officeMap=new Map(offices.map(o=>[o._id,o]));
  const [kitchens,orders]=await Promise.all([listKitchens(),OfficeOrder.find({serviceDate:date}).lean()]);
- const summary=kitchens.map(k=>({id:k._id,name:k.name,boxes:0,vegCount:0,nonVegCount:0,unclassifiedBoxes:0,offices:0,orders:[]}));
+ const summary=kitchens.map(k=>({id:k._id,name:k.name,boxes:0,vegCount:0,nonVegCount:0,jainCount:0,unclassifiedBoxes:0,offices:0,orders:[]}));
  const kitchenMap=new Map(summary.map(k=>[k.id,k]));
  for(const o of orders){
    if(o.status==='cancelled')continue;
    const kitchen=kitchenMap.get(o.kitchenId);
    if(!kitchen)continue;
    kitchen.boxes+=o.boxes;
-   if(Number.isInteger(o.vegCount)&&Number.isInteger(o.nonVegCount)&&o.vegCount+o.nonVegCount===o.boxes){
+   if(Number.isInteger(o.vegCount)&&Number.isInteger(o.nonVegCount)&&Number.isInteger(o.jainCount??0)&&o.vegCount+o.nonVegCount+(o.jainCount??0)===o.boxes){
      kitchen.vegCount+=o.vegCount;
      kitchen.nonVegCount+=o.nonVegCount;
+     kitchen.jainCount+=o.jainCount??0;
    }else{
      // Older records have only a total. Never guess a dietary classification.
      kitchen.unclassifiedBoxes+=o.boxes;
@@ -157,6 +158,7 @@ export async function kitchenReport(date){
  return {serviceDate:date,lastOrderUpdate:latest?new Date(latest).toISOString():null,totalBoxes:summary.reduce((sum,k)=>sum+k.boxes,0),
    totalVeg:summary.reduce((sum,k)=>sum+k.vegCount,0),
    totalNonVeg:summary.reduce((sum,k)=>sum+k.nonVegCount,0),
+   totalJain:summary.reduce((sum,k)=>sum+k.jainCount,0),
    totalUnclassified:summary.reduce((sum,k)=>sum+k.unclassifiedBoxes,0),
    totalOffices:summary.reduce((sum,k)=>sum+k.offices,0),kitchens:summary};
 }
