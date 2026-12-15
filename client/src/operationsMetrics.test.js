@@ -17,7 +17,7 @@ test('production CSV includes office and kitchen-specific veg/non-veg counts and
   ]},
   {name:'Kitchen 2',vegCount:0,nonVegCount:0,unclassifiedBoxes:0,boxes:0,orders:[]}
  ]});
- assert.match(csv,/"Hebbal ""IT"", Mysuru","40","20","0","60"/);
- assert.match(csv,/"Kitchen 2","KITCHEN TOTAL","0","0","0","0"/);
- assert.match(csv,/"ALL KITCHENS","GRAND TOTAL","40","20","0","60"/);
+ assert.match(csv,/"Hebbal ""IT"", Mysuru","40","20","0","0","60"/);
+ assert.match(csv,/"Kitchen 2","KITCHEN TOTAL","0","0","0","0","0"/);
+ assert.match(csv,/"ALL KITCHENS","GRAND TOTAL","40","20","0","0","60"/);
 });
