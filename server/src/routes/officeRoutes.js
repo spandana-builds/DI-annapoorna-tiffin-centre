@@ -12,8 +12,9 @@ import {HttpError} from '../lib/errors.js';
 const officeOrderSchema=z.object({
  vegCount:z.number().int().min(0).max(500),
  nonVegCount:z.number().int().min(0).max(500),
+ jainCount:z.number().int().min(0).max(500).default(0),
  notes:z.string().trim().max(300).optional()
-}).strict().refine(o=>o.vegCount+o.nonVegCount>=1&&o.vegCount+o.nonVegCount<=500,{
+}).strict().refine(o=>o.vegCount+o.nonVegCount+o.jainCount>=1&&o.vegCount+o.nonVegCount+o.jainCount<=500,{
  message:'Total lunch boxes must be between 1 and 500',path:['vegCount']
 });
 const officeSchema=z.object({name:z.string().trim().min(2).max(120),
