@@ -32,10 +32,10 @@ export default function KitchenPortal({token}){
   {!data&&!error&&<p>Loading kitchen totals…</p>}
   {data&&<>
    <div className="kitchen-portal-head"><div><h2>{data.kitchen.name}</h2><p>Service date: {data.serviceDate}</p><small>{updated?'Last updated '+updated.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'Not yet refreshed'}</small></div><div className="line"><button type="button" className="plain" onClick={()=>load().catch(e=>setError(e.message))}>Refresh</button><button type="button" onClick={copy}>Copy summary</button></div></div>
-   <div className="kitchen-portal-totals"><div><small>VEGETARIAN</small><strong>{data.kitchen.vegCount}</strong></div><div><small>NON-VEGETARIAN</small><strong>{data.kitchen.nonVegCount}</strong></div><div><small>TOTAL BOXES</small><strong>{data.kitchen.boxes}</strong></div></div>
+   <div className="kitchen-portal-totals"><div><small>VEGETARIAN</small><strong>{data.kitchen.vegCount}</strong></div><div><small>NON-VEGETARIAN</small><strong>{data.kitchen.nonVegCount}</strong></div><div><small>JAIN</small><strong>{data.kitchen.jainCount??0}</strong></div><div><small>TOTAL BOXES</small><strong>{data.kitchen.boxes}</strong></div></div>
    {data.kitchen.unclassifiedBoxes>0&&<p role="alert" className="office-legacy-notice">{data.kitchen.unclassifiedBoxes} older boxes have no dietary classification. Ask the manager to verify them.</p>}
    <h3>Office order breakdown</h3>
-   {data.kitchen.orders.length?data.kitchen.orders.map(o=><article className="kitchen-portal-office" key={o.id}><div><strong>{o.officeName}</strong><p>{Number.isInteger(o.vegCount)?o.vegCount+' veg + '+o.nonVegCount+' non-veg':'Unclassified'}{o.notes?' · '+o.notes:''}</p></div><strong>{o.boxes} boxes</strong></article>):<p>No confirmed office orders for this kitchen today.</p>}
+   {data.kitchen.orders.length?data.kitchen.orders.map(o=><article className="kitchen-portal-office" key={o.id}><div><strong>{o.officeName}</strong><p>{Number.isInteger(o.vegCount)?o.vegCount+' veg + '+o.nonVegCount+' non-veg + '+(o.jainCount??0)+' Jain':'Unclassified'}{o.notes?' · '+o.notes:''}</p></div><strong>{o.boxes} boxes</strong></article>):<p>No confirmed office orders for this kitchen today.</p>}
    <p className="office-muted">Only your kitchen's production is visible. The manager controls office assignments and the 10:00 AM IST ordering cutoff is enforced on the server.</p>
   </>}
  </section>;

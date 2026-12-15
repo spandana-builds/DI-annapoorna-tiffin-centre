@@ -22,6 +22,7 @@ export const OfficeOrder=model('OfficeOrder',new Schema({
  boxes:{type:Number,required:true,min:1,max:500},
  vegCount:{type:Number,min:0,max:500},
  nonVegCount:{type:Number,min:0,max:500},
+ jainCount:{type:Number,min:0,max:500,default:0},
  notes:{type:String,default:''},
  status:{type:String,enum:['confirmed','cancelled'],default:'confirmed'},
  placedAt:{type:Date,required:true}
