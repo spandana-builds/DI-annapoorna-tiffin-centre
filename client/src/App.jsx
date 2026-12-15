@@ -43,19 +43,19 @@ export default function App(){
      <div className="office-hero-copy">
       <span className="hero-kicker">MADE FOR MYSURU OFFICES</span>
       <h1 id="office-home-title">Good food.<br/><em>Perfect counts.</em></h1>
-      <p className="office-home-lead">A simpler way to order office lunch boxes. Submit veg and non-veg quantities before <strong>10:00 AM IST</strong> and let both kitchens prepare exactly what's needed.</p>
+      <p className="office-home-lead">A simpler way to order office lunch boxes. Submit veg, non-veg and Jain quantities before <strong>10:00 AM IST</strong> and let both kitchens prepare exactly what's needed.</p>
       <div className="office-home-actions"><button type="button" onClick={()=>{setShowRegister(false);navigate('account')}}>Sign in to order <span aria-hidden="true">↗</span></button><button type="button" className="plain" onClick={()=>{setShowRegister(true);navigate('account')}}>Register your office</button></div>
       <div className="hero-trust"><span><strong>10 AM</strong> fixed cutoff</span><span><strong>2</strong> production kitchens</span><span><strong>250</strong> typical boxes / day</span></div>
      </div>
      <div className="office-hero-visual">
       <img className="office-hero-image" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQsbuZtV3KSea59ZqAupjzv1UIoZRmKiSSVNxwmL2i6vl_EmXcgCbdWoWQ&s=10" alt="Photograph of a traditional Karnataka lunch served on a banana leaf" fetchPriority="high" referrerPolicy="no-referrer"/>
-      <div className="hero-image-note"><span><strong>Lunch, sorted.</strong><small>Office meals · Veg & non-veg counts</small></span></div>
+      <div className="hero-image-note"><span><strong>Lunch, sorted.</strong><small>Office meals · Veg, non-veg & Jain counts</small></span></div>
      </div>
     </div>
     <div className="office-process-header"><span className="dash-eyebrow">HOW ANNAPOORNA WORKS</span><h2>From office to kitchen, in three steps.</h2><p>No WhatsApp confusion. No manual addition. Just the right number of lunch boxes.</p></div>
     <div className="office-home-steps">
      <article><div className="process-icon" aria-hidden="true">▦</div><span>01 / GET STARTED</span><h2>Assign your office</h2><p>Your representative registers. The manager assigns the office to Kitchen 1 or Kitchen 2.</p></article>
-     <article><div className="process-icon" aria-hidden="true">◷</div><span>02 / BEFORE 10 AM</span><h2>Submit lunch counts</h2><p>Enter vegetarian and non-vegetarian lunch-box quantities. The server rejects late orders.</p></article>
+     <article><div className="process-icon" aria-hidden="true">◷</div><span>02 / BEFORE 10 AM</span><h2>Submit lunch counts</h2><p>Enter vegetarian, non-vegetarian and Jain lunch-box quantities. The server rejects late orders.</p></article>
      <article><div className="process-icon" aria-hidden="true">▥</div><span>03 / READY TO PREPARE</span><h2>Kitchen totals update</h2><p>The manager and assigned kitchen staff see accurate production counts automatically.</p></article>
     </div>
     <p className="office-home-scope">Purpose-built for office lunch production · No individual shopping carts, breakfast menus or payments.</p>
