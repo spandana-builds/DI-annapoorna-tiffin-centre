@@ -54,14 +54,14 @@ export default function CompanyOrdersPanel({offices,report}){
    <table className="manager-order-table">
     <thead><tr><th scope="col">Office / company</th><th scope="col">Kitchen</th><th scope="col">Status</th>
      <th scope="col" className="manager-num">Veg</th><th scope="col" className="manager-num">Non-veg</th>
-     <th scope="col" className="manager-num">Boxes</th><th scope="col">Order time / notes</th></tr></thead>
+     <th scope="col" className="manager-num">Jain</th><th scope="col" className="manager-num">Boxes</th><th scope="col">Order time / notes</th></tr></thead>
     <tbody>{shown.map(row=><tr key={row.id}>
      <td><strong>{row.name}</strong>{row.email&&<small>{row.email}</small>}</td>
      <td>{row.kitchenName}</td>
      <td><span className={'manager-order-status manager-order-status-'+row.state}>{labels[row.state]}</span></td>
      <td className="manager-num">{row.vegCount??'—'}</td>
      <td className="manager-num">{row.nonVegCount??'—'}</td>
-     <td className="manager-num manager-total-cell">{row.state==='pending'||row.state==='inactive'?'—':row.boxes}</td>
+     <td className="manager-num">{row.jainCount??'—'}</td><td className="manager-num manager-total-cell">{row.state==='pending'||row.state==='inactive'?'—':row.boxes}</td>
      <td><small>{whenIST(row.updatedAt||row.placedAt)}</small>{row.notes&&<span className="manager-order-note">{row.notes}</span>}</td>
     </tr>)}</tbody>
    </table>
