@@ -12,6 +12,7 @@ export function companyOrderRows(offices=[],report){
     kitchenName:kitchen.name,
     vegCount:order.vegCount,
     nonVegCount:order.nonVegCount,
+    jainCount:order.vegCount==null||order.nonVegCount==null?null:(order.jainCount??0),
     boxes:order.boxes,
     notes:order.notes||'',
     placedAt:order.placedAt||null,
@@ -30,7 +31,7 @@ export function companyOrderRows(offices=[],report){
   }
   return {id:office.id,name:office.name,kitchenId:office.kitchenId,
    kitchenName:(report.kitchens||[]).find(k=>k.id===office.kitchenId)?.name||office.kitchenId,
-   vegCount:null,nonVegCount:null,boxes:0,notes:'',placedAt:null,updatedAt:null,
+   vegCount:null,nonVegCount:null,jainCount:null,boxes:0,notes:'',placedAt:null,updatedAt:null,
    state:office.active===false?'inactive':'pending',registered:true,active:office.active!==false,
    email:office.customerEmail||''};
  });
