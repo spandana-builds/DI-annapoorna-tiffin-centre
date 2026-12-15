@@ -23,6 +23,10 @@ The 250-box limit is shared across both kitchens; there is no assumed 125-box li
 
 This is an **office lunch-box ordering** application. It does not provide a retail food menu, breakfast dish management, shopping cart, individual dish checkout, payments, sales analytics or delivery tracking.
 
+## Jain lunch boxes
+
+Jain is a separate meal category (`jainCount`) alongside veg and non-veg. All three share the same daily capacity and cutoff. Existing orders without Jain quantities are treated as zero Jain boxes. Kitchen reports and CSV exports include Jain counts.
+
 ## User roles and workflow
 
 1. An office representative registers with office name, representative name, email, optional phone and password.
