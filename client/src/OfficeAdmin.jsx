@@ -88,7 +88,7 @@ export default function OfficeAdmin({token}){
   {error&&<p role="alert" className="error">{error}</p>}
   {notice&&<p role="status" className="notice">{notice}</p>}
   {(tab==='overview'||tab==='orders'||tab==='kitchens')&&<div className="manager-toolbar">
-   <div className="manager-toolbar-copy"><h2>{tab==='overview'?'Daily overview':tab==='orders'?'Office orders':'Kitchen production'}</h2><p>{tab==='overview'?'The numbers that matter, without the clutter.':tab==='orders'?'Review which offices have ordered and which still need a reminder.':'Prepare exact veg and non-veg counts for each kitchen.'}</p></div>
+   <div className="manager-toolbar-copy"><h2>{tab==='overview'?'Daily overview':tab==='orders'?'Office orders':'Kitchen production'}</h2><p>{tab==='overview'?'The numbers that matter, without the clutter.':tab==='orders'?'Review which offices have ordered and which still need a reminder.':'Prepare exact veg, non-veg and Jain counts for each kitchen.'}</p></div>
    <div className="manager-toolbar-actions">
     <label>Service date<input aria-label="Service date" type="date" value={date||report?.serviceDate||''} onChange={e=>setDate(e.target.value)}/></label>
     <button type="button" className="plain" disabled={busy} onClick={()=>load().catch(e=>setError(e.message))}>Refresh</button>
@@ -107,12 +107,13 @@ export default function OfficeAdmin({token}){
      <div className="manager-briefing-metrics">
       <div><span>Vegetarian</span><strong>{report.totalVeg}</strong><small>lunch boxes</small></div>
       <div><span>Non-vegetarian</span><strong>{report.totalNonVeg}</strong><small>lunch boxes</small></div>
+      <div><span>Jain</span><strong>{report.totalJain??0}</strong><small>lunch boxes</small></div>
       <div><span>Offices ordered</span><strong>{report.totalOffices}<small> / {activeOffices}</small></strong><small>{pendingOffices?pendingOffices+' awaiting orders':'All active offices covered'}</small></div>
      </div>
     </section>
     {(report.totalBoxes>250||report.totalUnclassified>0||pendingOffices>0)&&<div className="manager-alerts">
      {report.totalBoxes>250&&<p className="office-capacity-note" role="status">Existing records exceed the 250-box capacity by {report.totalBoxes-250}. No further increases can be accepted.</p>}
-     {report.totalUnclassified>0&&<p className="office-legacy-notice" role="status">{report.totalUnclassified} boxes need a veg/non-veg classification.</p>}
+     {report.totalUnclassified>0&&<p className="office-legacy-notice" role="status">{report.totalUnclassified} boxes need a dietary classification.</p>}
      {pendingOffices>0&&<div className="manager-followup"><span><strong>{pendingOffices} {pendingOffices===1?'office':'offices'} awaiting orders</strong><small>Check which offices have not submitted.</small></span><button type="button" className="plain" onClick={()=>setTab('orders')}>Review orders</button></div>}
     </div>}
     <section className="manager-simple-kitchens" aria-labelledby="manager-kitchens-summary-title">
@@ -122,7 +123,7 @@ export default function OfficeAdmin({token}){
      </div>
      <div className="manager-simple-kitchen-list">{report.kitchens.map(k=><div key={k.id} className="manager-simple-kitchen-row">
       <div className="manager-simple-kitchen-name"><strong>{k.name}</strong><span>{k.offices} {k.offices===1?'office':'offices'}</span></div>
-      <div className="manager-simple-kitchen-diet"><span>{k.vegCount} veg</span><span>{k.nonVegCount} non-veg</span>{k.unclassifiedBoxes>0&&<span>{k.unclassifiedBoxes} unclassified</span>}</div>
+      <div className="manager-simple-kitchen-diet"><span>{k.vegCount} veg</span><span>{k.nonVegCount} non-veg</span><span>{k.jainCount??0} Jain</span>{k.unclassifiedBoxes>0&&<span>{k.unclassifiedBoxes} unclassified</span>}</div>
       <div className="manager-simple-kitchen-total"><strong>{k.boxes}</strong><small>boxes</small></div>
      </div>)}</div>
     </section>
@@ -143,9 +144,9 @@ export default function OfficeAdmin({token}){
      <div className="manager-kitchen-grid">{report.kitchens.map(k=><article className="manager-kitchen-card" key={k.id}>
       <div className="manager-kitchen-card-head"><h4>{k.name}</h4><span>{k.offices} {k.offices===1?'office':'offices'}</span></div>
       <div className="manager-kitchen-boxes"><strong>{k.boxes}</strong><span>boxes</span></div>
-      <div className="manager-kitchen-split"><span>Veg <strong>{k.vegCount}</strong></span><span>Non-veg <strong>{k.nonVegCount}</strong></span>{k.unclassifiedBoxes>0&&<span>Unclassified <strong>{k.unclassifiedBoxes}</strong></span>}</div>
+      <div className="manager-kitchen-split"><span>Veg <strong>{k.vegCount}</strong></span><span>Non-veg <strong>{k.nonVegCount}</strong></span><span>Jain <strong>{k.jainCount??0}</strong></span>{k.unclassifiedBoxes>0&&<span>Unclassified <strong>{k.unclassifiedBoxes}</strong></span>}</div>
       <button type="button" className="office-copy" onClick={()=>copyKitchenSummary(k)}>Copy kitchen summary</button>
-      {showHandoff&&<div className="manager-kitchen-orders">{k.orders.length?k.orders.map(o=><div key={o.id}><span>{o.officeName}<small>{o.vegCount==null?'Unclassified':o.vegCount+' veg · '+o.nonVegCount+' non-veg'}</small></span><strong>{o.boxes}</strong></div>):<p>No confirmed orders.</p>}</div>}
+      {showHandoff&&<div className="manager-kitchen-orders">{k.orders.length?k.orders.map(o=><div key={o.id}><span>{o.officeName}<small>{o.vegCount==null?'Unclassified':o.vegCount+' veg · '+o.nonVegCount+' non-veg · '+(o.jainCount??0)+' Jain'}</small></span><strong>{o.boxes}</strong></div>):<p>No confirmed orders.</p>}</div>}
      </article>)}</div>
     </section>
 
