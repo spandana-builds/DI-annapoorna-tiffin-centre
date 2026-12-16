@@ -2,6 +2,7 @@
 
 A **small web application for office lunch boxes in Mysuru**, built for Digital Innovators sprint Brief 3 (Code & DevOps). The fictional client prepares around **250 lunch boxes per day across two kitchens**. This application replaces inconsistent WhatsApp-based ordering with a firm **10:00 AM IST cutoff** and automatically calculated kitchen-wise veg/non-veg production totals.
 
+
 ## Project links
 
 - **Live application:** https://di-annapoorna-tiffin-centre-five.vercel.app/
